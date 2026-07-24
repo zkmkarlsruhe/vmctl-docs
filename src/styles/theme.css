@@ -1,0 +1,28 @@
+/* docs.vmctl.org — subtle brand accent over the Starlight defaults.
+   Kept minimal on purpose; the family visual identity lives on the marketing
+   sites (research./autopsy.vmctl.org), the docs get a clean reading surface. */
+:root {
+  --sl-color-accent-low: #10233a;
+  --sl-color-accent: #2f6fb0;
+  --sl-color-accent-high: #b9d4ee;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #d3e3f3;
+  --sl-color-accent: #1f5a97;
+  --sl-color-accent-high: #10233a;
+}
+
+/* Slightly wider content column for the reference/config tables. */
+.sl-markdown-content table {
+  display: table;
+  width: 100%;
+}
+
+/* Home page: the three lifecycle stages read as one row of three on wide
+   screens (they ARE three stages), instead of a ragged 2 + 1. Scoped to the
+   stage grid so the other card grids keep their default responsive flow. */
+@media (min-width: 60rem) {
+  .stage-grid .card-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

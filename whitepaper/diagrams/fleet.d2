@@ -1,0 +1,57 @@
+# vmctl — the fleet & the lifecycle (paper figure, Appendix D)
+# render:  d2 --layout elk --theme 1 --pad 40 --scale 3 fleet.d2 fleet.png
+#
+# Print-figure conventions (per Inge's review, 2026-06):
+#  - large type, maximised contrast (dark text, not all-black)
+#  - orthogonal routing, edge labels kept off the lines
+#  - words never broken by a stroke
+
+direction: right
+
+classes: {
+  layer: { style: { fill: "#eaeff3"; stroke: "#5b7886"; font-size: 20; bold: true; stroke-width: 3; font-color: "#16323d" } }
+  svc:   { style: { fill: "#ffffff"; stroke: "#34616f"; font-size: 16; stroke-width: 2; font-color: "#15303a" } }
+  core:  { style: { fill: "#e4f1e4"; stroke: "#4d8a4d"; font-size: 18; bold: true; stroke-width: 3; font-color: "#1f4d1f" } }
+  ext:   { style: { fill: "#fbeecf"; stroke: "#b8862f"; font-size: 16; stroke-width: 2; font-color: "#5e4513" } }
+  art:   { style: { fill: "#f3e8ef"; stroke: "#8a4d7a"; font-size: 16; stroke-width: 2; font-color: "#4d1f43" } }
+  flow:  { style: { font-size: 14; font-color: "#2b3f47" } }
+  plan:  { style: { font-size: 14; font-color: "#8a6d2f"; stroke-dash: 4 } }
+}
+
+artwork: "Born-digital\nartwork bundle" { shape: document; class: art }
+
+autopsy: "AUTOPSY  ·  analysis" {
+  class: layer
+  extract: "Deterministic extraction\nformats · binaries · Director / Flash\nevery network endpoint" { class: svc }
+  aa:      "Analyst agent\nreconstructs · judges" { class: svc }
+}
+
+rvmc: "RESEARCH WORKBENCH (rvmc)  ·  rebuild & verify" {
+  class: layer
+  ctrl: "Per-project controller\nMCP tool library (90+)" { class: svc }
+  ra:   "Analyst agent\nboots · runs · verifies" { class: svc }
+  vms:  "Period-OS VMs\nWin 98 … 11 · Mac OS 9" { class: svc }
+}
+
+evmctl: "EXHIBITION (evmctl)  ·  the locked runner" {
+  class: layer
+  runner: "Frozen, auto-recovering\nexhibition instance" { class: svc }
+}
+
+deadweb: "Dead-web layer\nwayback-cache-proxy · wayback-mcp" { class: ext }
+core: "vmctl-core   —   shared foundation\nVM backend · copy-on-write · snapshots · plugin spec" { class: core }
+
+report: "report · runbook\nsuggestions" { shape: document; class: art }
+plugin: "conservation plugin\n(shared spec)" { shape: document; class: art }
+
+artwork -> autopsy: "upload" { class: flow }
+autopsy -> report: "writes" { class: flow }
+report -> rvmc: "drives the revival" { class: flow }
+rvmc -> plugin: "produces" { class: flow }
+plugin -> evmctl: "promote  (planned)" { class: plan }
+
+autopsy -> deadweb: "resolve archives" { class: flow }
+rvmc -> deadweb: "serve from archive" { class: flow }
+
+core -> rvmc: "built on" { class: flow }
+core -> evmctl: "built on  (convergence planned)" { class: plan }

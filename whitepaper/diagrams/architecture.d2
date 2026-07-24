@@ -1,0 +1,55 @@
+# Research VM Controller — architecture (paper figure)
+# render:  d2 --layout elk --theme 1 --pad 40 --scale 3 architecture.d2 architecture-paper.png
+#
+# Print-figure conventions (per Inge's review, 2026-06):
+#  - large type, maximised contrast (dark text, not all-black)
+#  - orthogonal routing, edge labels kept off the lines
+#  - words never broken by a stroke
+
+direction: down
+
+classes: {
+  layer: { style: { fill: "#eaeff3"; stroke: "#5b7886"; font-size: 20; bold: true; stroke-width: 3; font-color: "#16323d" } }
+  svc:   { style: { fill: "#ffffff"; stroke: "#34616f"; font-size: 16; stroke-width: 2; font-color: "#15303a" } }
+  vm:    { style: { fill: "#e4f1e4"; stroke: "#4d8a4d"; font-size: 16; stroke-width: 2; font-color: "#1f4d1f" } }
+  ext:   { style: { fill: "#fbeecf"; stroke: "#b8862f"; font-size: 16; stroke-width: 2; font-color: "#5e4513" } }
+  flow:  { style: { font-size: 14; font-color: "#2b3f47" } }
+}
+
+researcher: "Researcher\n(web browser)" { shape: person; class: ext }
+
+cp: "CONTROL PLANE  ·  one per installation" {
+  class: layer
+  gw:    "Web gateway + single sign-on\nroutes requests · checks identity" { class: svc }
+  cat:   "Master-image catalog\nread-only period-OS images" { class: svc }
+  spawn: "Spawner\nbuilds a work area per project" { class: svc }
+  chat:  "Shared AI chat" { class: svc }
+  mgw:   "Model gateway\nany AI model via a stable alias" { class: svc }
+}
+
+pa: "PROJECT WORK AREA  ·  one per project / student group" {
+  class: layer
+  ctrl:   "Project controller\nowns the VMs · holds the tool library" { class: svc }
+  editor: "Web code editor\n+ AI assistant" { class: svc }
+  facil:  "Per-VM facilities\nlive browser screen · network monitor\nsnapshots · workspace checkpoints · web-archive cache" { class: svc }
+  vms: "Virtual machines  ×N  —  each on its own isolated network" {
+    class: layer
+    xp:  "Windows XP" { class: vm }
+    w98: "Windows 98" { class: vm }
+    mac: "Mac OS 9"   { class: vm }
+  }
+}
+
+model: "AI language model\nmanaged service or self-hosted" { class: ext }
+
+researcher -> cp.gw: "HTTPS" { class: flow }
+cp.gw -> pa.ctrl: "routes by path" { class: flow }
+cp.spawn -> pa: "creates" { class: flow }
+cp.cat -> pa.ctrl: "clone base" { class: flow }
+cp.chat -> pa.ctrl: "tools (one shared library)" { class: flow }
+pa.editor -> pa.ctrl: "tools" { class: flow }
+cp.chat -> cp.mgw: { class: flow }
+pa.editor -> cp.mgw: { class: flow }
+cp.mgw -> model: "inference" { class: flow }
+pa.ctrl -> pa.vms: "run · screenshot · snapshot" { class: flow }
+pa.facil -> pa.vms: "display · observe traffic" { class: flow }

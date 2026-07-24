@@ -1,0 +1,85 @@
+// @ts-check
+import { defineConfig } from 'astro/config';
+import starlight from '@astrojs/starlight';
+
+// docs.vmctl.org — a static Starlight site. No runtime, no external CDNs/web fonts —
+// all assets bundled locally, honoring the family self-hosted rule.
+export default defineConfig({
+  site: 'https://docs.vmctl.org',
+  outDir: './dist',
+  integrations: [
+    starlight({
+      title: 'vmctl',
+      favicon: '/favicon.svg',
+      description:
+        'Keeping born-digital artworks alive: tear a work apart to find out what it is, ' +
+        'rebuild the machine it needs, and run it again. A ZKM open-source project.',
+      tagline: 'Born-digital art conservation toolkit',
+      social: [
+        {
+          icon: 'github',
+          label: 'GitHub',
+          href: 'https://github.com/zkmkarlsruhe',
+        },
+      ],
+      lastUpdated: true,
+      customCss: ['./src/styles/theme.css'],
+      sidebar: [
+        {
+          label: 'The vmctl family',
+          items: [
+            { label: 'vmctl.org — the hub', link: 'https://vmctl.org', attrs: { target: '_blank' } },
+            { label: 'autopsy.vmctl.org', link: 'https://autopsy.vmctl.org', attrs: { target: '_blank' } },
+            { label: 'research.vmctl.org — the workbench', link: 'https://research.vmctl.org', attrs: { target: '_blank' } },
+            { label: 'exhibition.vmctl.org', link: 'https://exhibition.vmctl.org', attrs: { target: '_blank' } },
+          ],
+        },
+        {
+          label: 'Read this first',
+          items: [
+            { label: 'For artists & historians', slug: 'getting-started/for-artists-and-historians' },
+            { label: 'For conservators', slug: 'getting-started/for-conservators' },
+            { label: 'Self-host quickstart', slug: 'getting-started/quickstart-self-host' },
+          ],
+        },
+        {
+          label: 'Guides',
+          items: [
+            { label: 'Bring your artwork', slug: 'guides/bring-your-artwork' },
+            { label: 'The autopsy', slug: 'guides/the-autopsy' },
+            { label: 'Bring your own AI', slug: 'guides/bring-your-own-ai' },
+            { label: 'Working in the VM', slug: 'guides/working-in-the-vm' },
+          ],
+        },
+        {
+          label: 'Operations',
+          items: [
+            { label: 'Install & deploy', slug: 'operations/install-and-deploy' },
+            { label: 'Auth modes', slug: 'operations/auth-modes' },
+            { label: 'AI configuration', slug: 'operations/ai-configuration' },
+            { label: 'Group AI-key runbook', slug: 'operations/setup-group-ai-keys' },
+            { label: 'Dependencies', slug: 'operations/dependencies' },
+          ],
+        },
+        {
+          label: 'Contributing',
+          items: [
+            { label: 'Architecture', slug: 'contributing/architecture' },
+            { label: 'Runtime modules', slug: 'contributing/runtime-modules' },
+            { label: 'MCP tools', slug: 'contributing/mcp-tools' },
+          ],
+        },
+        {
+          label: 'Reference',
+          items: [{ label: 'Configuration', slug: 'reference/configuration' }],
+        },
+        {
+          label: 'Whitepaper',
+          items: [
+            { label: 'Read the whitepaper (PDF)', link: 'https://research.vmctl.org/whitepaper.pdf', attrs: { target: '_blank' } },
+          ],
+        },
+      ],
+    }),
+  ],
+});

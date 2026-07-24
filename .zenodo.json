@@ -1,0 +1,24 @@
+{
+  "title": "vmctl Documentation",
+  "description": "Documentation for the vmctl born-digital-art conservation platform, and the source for docs.vmctl.org. Developed at ZKM | Center for Art and Media Karlsruhe.",
+  "upload_type": "software",
+  "creators": [
+    {
+      "name": "Schütze, Marc",
+      "affiliation": "ZKM | Center for Art and Media Karlsruhe",
+      "orcid": "0009-0007-0718-4251"
+    }
+  ],
+  "license": "MIT",
+  "keywords": [
+    "digital art conservation",
+    "documentation",
+    "software preservation",
+    "museum technology"
+  ],
+  "grants": [
+    {
+      "id": "10.13039/501100000780::101045376"
+    }
+  ]
+}

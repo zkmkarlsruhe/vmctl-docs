@@ -1,0 +1,96 @@
+---
+title: Born-digital art conservation toolkit
+description: Keeping born-digital artworks alive — analyze, rebuild, and run them again.
+template: splash
+hero:
+  title: vmctl
+  tagline: Tear a work apart to find out what it is, rebuild the machine it needs, and run it again. A ZKM open-source project.
+  actions:
+    - text: For artists & historians
+      link: /getting-started/for-artists-and-historians/
+      icon: right-arrow
+    - text: Self-host quickstart
+      link: /getting-started/quickstart-self-host/
+      icon: right-arrow
+      variant: minimal
+    - text: Source on GitHub
+      link: https://github.com/zkmkarlsruhe
+      icon: external
+      variant: minimal
+---
+
+import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
+
+## Three stages, from a dead bundle of bytes to a piece on the gallery wall
+
+<div class="stage-grid">
+<CardGrid>
+  <Card title="Autopsy — analysis" icon="magnifier">
+    Unpack an artwork bundle, work out what the work is, what runtime it needs,
+    and — crucially for a broken piece — **every network host it reaches**. An
+    agentic analyst maps the crucial parts and writes a conservation report.
+    **Modern web art too** — Electron apps and browser extensions have the same
+    preservation shape: a runtime frozen at one moment, servers that may be gone.
+
+    [How the autopsy works →](/guides/the-autopsy/)
+  </Card>
+  <Card title="Research — the workbench" icon="laptop">
+    Clone an era-correct virtual machine (Windows 2000 … 10, Mac OS 9.2.2; with
+    11, 98 SE and Mac OS X Tiger in progress), boot the artwork inside it, capture
+    its network traffic, and fix, verify, and save the running state.
+
+    [Working in the VM →](/guides/working-in-the-vm/)
+  </Card>
+  <Card title="Exhibition — the locked runner" icon="star">
+    The north star: a verified work gets **locked into a frozen, reproducible,
+    long-running exhibition instance** a museum can switch on every morning
+    without touching the research tooling.
+
+    [exhibition-vm-controller on GitHub →](https://github.com/zkmkarlsruhe/exhibition-vm-controller)
+  </Card>
+</CardGrid>
+</div>
+
+<Aside type="tip" title="Where this actually stands">
+The working, documented system today is **parts 1 and 2 — autopsy + the rvmc
+research workbench**. Part 3, the automatic hand-off to the exhibition controller,
+is the direction, not a current feature. These docs describe what works now and
+flag what's planned.
+</Aside>
+
+## The one thing to understand about cost
+
+Running old software is cheap — a VM is a VM. **Reading and understanding an
+artwork is where the cost lives**, because that is done by a large language model,
+and every serious work means a lot of tokens. So the deal is simple:
+
+<Aside type="note" title="We provide the infrastructure. You bring your own AI.">
+Point the system at *your* OpenAI-compatible endpoint and *your* key, and you pay
+your provider directly for what your artwork costs to analyze.
+</Aside>
+
+## Start here
+
+<CardGrid>
+  <LinkCard title="Bring your artwork" description="The full lifecycle, step by step." href="/guides/bring-your-artwork/" />
+  <LinkCard title="Bring your own AI" description="Why, how, which providers, and the security model." href="/guides/bring-your-own-ai/" />
+  <LinkCard title="Install & deploy" description="Self-hosting and deployment." href="/operations/install-and-deploy/" />
+  <LinkCard title="Read the whitepaper" description="The full technical picture (PDF)." href="https://research.vmctl.org/whitepaper.pdf" target="_blank" />
+</CardGrid>
+
+## The vmctl family
+
+These docs are one site in a small family. Start at the hub, or jump to a sibling:
+
+<CardGrid>
+  <LinkCard title="vmctl.org — the hub" description="Where born-digital conservation came from, where it's going, and how to help." href="https://vmctl.org" target="_blank" />
+  <LinkCard title="autopsy.vmctl.org" description="The artwork-autopsy analysis stage — its own home." href="https://autopsy.vmctl.org" target="_blank" />
+  <LinkCard title="research.vmctl.org" description="The research workbench (rvmc) project page, and the whitepaper host." href="https://research.vmctl.org" target="_blank" />
+  <LinkCard title="exhibition.vmctl.org" description="The exhibition-vm-controller — the locked, long-running gallery runner." href="https://exhibition.vmctl.org" target="_blank" />
+</CardGrid>
+
+---
+
+**vmctl is a project of [ZKM | Center for Art and Media Karlsruhe](https://zkm.de).**
+Head researcher: **Marc Schütze**. MIT licensed. Source under the ZKM org at
+[github.com/zkmkarlsruhe](https://github.com/zkmkarlsruhe).

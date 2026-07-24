@@ -1,0 +1,11 @@
+# Generated whitepaper output — source (whitepaper.md/css/build.sh + diagrams) is tracked.
+whitepaper/whitepaper.pdf
+# Static-site build output (docs.vmctl.org)
+site/
+dist/
+# Astro / node
+node_modules/
+.astro/
+__pycache__/
+*.pyc
+.DS_Store
