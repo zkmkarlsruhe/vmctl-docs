@@ -27,7 +27,10 @@ The hardened, production posture used at ZKM:
   **Authentik** (OIDC), plus IP allowlisting where appropriate.
 - The app itself carries no in-app login — every request is authenticated before it arrives.
 - Projects are scoped to groups, so each user sees only their own project's VMs and tools; the MCP
-  tool endpoints are scoped per project the same way.
+  tool endpoints are scoped per project the same way. Access is granted via the project's registry
+  `groups` **or** the convention groups `proj-<pid>` / `proj-<pid>-admin` — the convention groups
+  count even when the registry's stored list is empty, so membership in the Authentik group a
+  provision creates is always enough.
 - Needs the surrounding infrastructure: Traefik + Authentik (and Authentik's own Postgres/Redis).
 
 This is the right mode for a shared, internet-reachable deployment with several users.

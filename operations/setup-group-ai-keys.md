@@ -90,8 +90,13 @@ group attributes works the same way.
 
 - **Group has no `litellm_key`** → its projects use the server-default key (not an error; just not
   group-billed). Check the attribute name is exactly `litellm_key`.
-- **Project not granted to the group** → rvmc can't resolve a group for it. Ensure the project was
-  provisioned with the cohort group in its `groups`.
+- **Project resolves to the wrong group** → provisioning always leaves a project with at least one
+  group (an explicit `groups` grant, or the seeded convention group `proj-<pid>`), so resolution never
+  fails outright — but if the cohort group with the key is not in the project's `groups`, rvmc walks
+  `proj-<pid>` instead, finds no `litellm_key` there, and the run **silently falls back to the
+  server-default key**. Diagnosis: no spend on the cohort key while runs succeed. Fix: grant the
+  cohort group to the project (`groups` at provision), or put the `litellm_key` attribute on the group
+  the project actually resolves to.
 - **Key over budget** → LiteLLM rejects calls; the analysis degrades (surfaced in the run, not a
   silent stop). Raise the budget in LiteLLM.
 

@@ -326,10 +326,9 @@ I group the target operating systems by how far I have got with each.
 
 | Status | Operating systems |
 |---|---|
-| **Works today** — built and portal-verified | Windows 2000 · Windows XP / Server 2003 · Windows 7 · Windows 8.1 · Windows 10 (22H2) — each with a working in-guest agent · Mac OS 9.2.2 (PowerPC), with an in-guest MacPython agent over emulated networking |
-| **In progress** — runs, being stabilised | Windows 11 and the Windows 10/11 agent transport · Windows 98 SE (the agent runs; period networking is being finalised) · Mac OS X on PowerPC (Tiger, 10.4) |
+| **Works today** — built, agent-verified | Windows 98 SE · Windows 2000 · Windows XP / Server 2003 · Windows 7 · Windows 8.1 · Windows 10 (22H2) · Windows 11 — each with a working in-guest agent · Mac OS 9.2.2 (PowerPC), with an in-guest MacPython agent · Mac OS X 10.4 Tiger (PowerPC) · Mac OS X 10.6 Snow Leopard (Intel) |
+| **In progress** — stabilising | Windows 98 SE period networking (the agent runs; the era NIC is being finalised) |
 | **Maybe later** — researched, on the roadmap | Windows ME · classic Mac OS 8 / 7.6 and 68k Macintosh (OldWorld emulation) |
-| **Hard to crack** — high effort, not yet attempted | Intel-era Mac OS X (10.6 and later) |
 
 Modern Linux does not need a sealed base image — it runs directly on the host — so the golden bases
 concentrate on the legacy Windows and Macintosh systems that genuinely need period emulation. (Per-OS
@@ -362,7 +361,7 @@ the preservation sense, made resolvable.
 
 A scaffolding command (`rvmc plugin new <name>`) drops a ready-made starting skeleton — manifest,
 entry point, and a small web view — into the project's workspace on demand. I wrote a real worked example that
-already ships in the repository: a VRML-conservation plugin that encodes the bring-up recipe for a
+ships as its own plugin repo in the vmctl `plugins/` subgroup: a VRML-conservation plugin that encodes the bring-up recipe for a
 1990s VRML world in Internet Explorer 6 (clone the base, enable the web-archive cache, install the
 period 3D browser plugin, launch, snapshot) — a plugin *describes* the recipe and the controller
 executes it.
@@ -461,9 +460,9 @@ direct-upload data routes; per-project network capture and the per-project web-a
 feeding both the chat assistant and the code editor; the per-project provisioning, three-tier
 access control, and project-scoped API tokens; the programmable web API; a worked example
 conservation plugin; and verified master images across a broad range of legacy Windows — Windows
-2000, XP / Server 2003, 7, 8.1 and 10, each with its in-guest agent — plus Mac OS 9.2.2 on emulated
-PowerPC (build evidence kept in the project repository; modern Linux needs no base image, running
-directly on the host). The shared control plane — the gateway, the single sign-on, the model
+98 SE, 2000, XP / Server 2003, 7, 8.1, 10 and 11, each with its in-guest agent — plus Mac OS 9.2.2
+and Mac OS X 10.4 Tiger on emulated PowerPC and Mac OS X 10.6 Snow Leopard on Intel (build evidence
+kept in the project repository; modern Linux needs no base image, running directly on the host). The shared control plane — the gateway, the single sign-on, the model
 gateway, the chat interface and the per-project provisioner — runs on the prototype installation,
 which is currently wired to my own infrastructure. Also built and exercised: the automated
 **analysis** (the *artwork-autopsy* service — unpacking, format and dependency analysis, the
@@ -720,10 +719,12 @@ discipline I hold it to is a hard separation between **extraction** and **judgme
   probe. I forbid this code from importing the LLM layer; it only surfaces signals.
 - **The analyst judges.** A single agentic session drives those tools over the evidence workspace and
   *reconstructs* what the work is — its crucial parts, its runtime, and which network addresses it
-  assembles at run time versus inert defaults. It **navigates a run-graph** rather than one-shotting a
-  digest: entry-point selection and endpoint discovery happen inside the session, as graph tools it
-  calls, so its conclusions stay grounded in the extracted evidence (the "cartographer" lays a
-  grounded flow over a skeleton). An **independent LLM judge** re-evaluates the result. And for every
+  assembles at run time versus inert defaults. Entry-point selection happens *before* the session, in
+  an **orientation phase**: a deterministic bundle portrait is judged once for the entry point and the
+  work-vs-commodity partition, so the session starts from the right front door. The session then
+  **navigates a run-graph** rather than one-shotting a digest — endpoint discovery and graph
+  navigation happen inside it, as tools it calls, so its conclusions stay grounded in the extracted
+  evidence (the "cartographer" lays a grounded flow over a skeleton). An **independent LLM judge** re-evaluates the result. And for every
   dead endpoint it finds, the analyst can spawn a **wayback specialist sub-agent** that establishes
   ground truth from the web archive — it lists the era-matched captures, picks the one that fits the
   *constructed* request, and fetches the real archived bytes and content-type — so the revival
@@ -735,15 +736,18 @@ discipline I hold it to is a hard separation between **extraction** and **judgme
   an entire Mac Java runtime of some two and a half thousand files, a bundled Director/Shockwave
   player, a `node_modules` tree, a Python `site-packages`. Graphed member by member that buries the
   artwork in thousands of nodes and mis-resolves the entry point *into* the runtime — a demo applet, a
-  dependency library. So the same extract-then-judge split applies to scope. A deterministic detector
-  recognises the unambiguous vendored runtimes from structural signals alone (a JRE/JDK layout,
-  `node_modules`, `site-packages`, a Mac runtime) and **collapses each to a single opaque node** — in
-  the analysis graph only; nothing is deleted, the runtime still ships into the VM. A **scoping
-  specialist sub-agent** judges the harder cases from the evidence — which subtree is the work and
-  which is dependency it merely carries — across ecosystems (JVM/Processing, .NET, JS, Python), and it
-  prefers to keep when unsure: excluding the artwork is worse than graphing a few extra dependency
-  files. This is in active development, generalised from a first Java case; it is why the run-graph can
-  show the work rather than the library it came wrapped in.
+  dependency library. So the same extract-then-judge split applies to scope, before anything is
+  subtracted: the **orientation judge** reads the deterministic bundle portrait and partitions work
+  from commodity first. A deterministic detector then recognises the unambiguous vendored runtimes
+  from structural signals alone (a JRE/JDK layout, `node_modules`, `site-packages`, a Mac runtime) and
+  **collapses each to a single opaque node** — in the analysis graph only; nothing is deleted, the
+  runtime still ships into the VM. The collapse is anchor-aware: the entry point and the judged work
+  members stay visible even inside a collapsed runtime tree (a Unity launcher and its authored
+  assembly survive while the engine collapses). For the genuinely ambiguous subtrees a **scoping
+  specialist sub-agent** judges from the evidence — which subtree is the work and which is dependency
+  it merely carries — across ecosystems (JVM/Processing, .NET, JS, Python), and it prefers to keep
+  when unsure: excluding the artwork is worse than graphing a few extra dependency files. It is why
+  the run-graph can show the work rather than the library it came wrapped in.
 - **Why I split it this way.** Deterministic tools flag files fairly and never starve or over-fit to
   one artwork; the LLM does the constructed, contestable part (artwork vs runtime, live vs dead)
   where judgment actually belongs. The autopsy's output — a report, a revival runbook, and suggestions —

@@ -1,17 +1,52 @@
-/* docs.vmctl.org — subtle brand accent over the Starlight defaults.
-   Kept minimal on purpose; the family visual identity lives on the marketing
-   sites (research./autopsy.vmctl.org), the docs get a clean reading surface. */
-:root {
-  --sl-color-accent-low: #10233a;
-  --sl-color-accent: #2f6fb0;
-  --sl-color-accent-high: #b9d4ee;
+/* docs.vmctl.org — ZKM corporate design over the Rapide theme
+   (starlight-theme-rapide): Serendipity typeface (vendored, self-hosted) +
+   ink-on-paper grays matching the family sites, plus the family's
+   per-subdomain accent: hub blue, autopsy teal, research indigo, exhibition
+   green, docs amber. */
+@font-face {
+  font-family: 'ZKMSerendipity';
+  src: url('../fonts/ZKMSerendipity-Regular.woff') format('woff');
+  font-weight: 400; font-style: normal; font-display: swap;
 }
-:root[data-theme='light'] {
-  --sl-color-accent-low: #d3e3f3;
-  --sl-color-accent: #1f5a97;
-  --sl-color-accent-high: #10233a;
+@font-face {
+  font-family: 'ZKMSerendipity';
+  src: url('../fonts/ZKMSerendipity-RegularItalic.woff') format('woff');
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'ZKMSerendipity';
+  src: url('../fonts/ZKMSerendipity-Medium.woff') format('woff');
+  font-weight: 500 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'ZKMSerendipity';
+  src: url('../fonts/ZKMSerendipity-MediumItalic.woff') format('woff');
+  font-weight: 500 700; font-style: italic; font-display: swap;
 }
 
+:root {
+  --sl-font: 'ZKMSerendipity', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --sl-color-accent-low: #2a2210;
+  --sl-color-accent: #e3b341;
+  --sl-color-accent-high: #f2d488;
+  /* ZKM dark ground (family --paper/--surface #16181c/#1d2025) */
+  --sl-color-black: #16181c;
+  --sl-color-gray-6: #1d2025;
+  --sl-color-gray-5: #23262c;
+}
+:root[data-theme='light'] {
+  --sl-color-accent-low: #f7efdd;
+  --sl-color-accent: #8a5a00;
+  --sl-color-accent-high: #2a2210;
+  /* ZKM light-grey ground + white surface + ink (family style.css) */
+  --sl-color-black: #111111;
+  --sl-color-gray-1: #23262c;
+  --sl-color-gray-2: #44443f;
+  --sl-color-gray-3: #76746c;
+  --sl-color-gray-6: #f6f6f6;
+  --sl-color-gray-7: #ffffff;
+  --sl-color-white: #111111;
+}
 /* Slightly wider content column for the reference/config tables. */
 .sl-markdown-content table {
   display: table;

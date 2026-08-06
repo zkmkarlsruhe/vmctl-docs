@@ -1,0 +1,160 @@
+---
+title: "How it fits together"
+description: "The whole vmctl toolkit on one page — the three stages, the moving parts they pass between, and where to read more."
+---
+
+import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
+
+vmctl keeps born-digital artworks alive in three stages. One artwork moves **left to right** —
+from a dead bundle of bytes, to a proven running machine, to a piece a museum switches on every
+morning. Each stage has exactly one job, and the boundary between stages is a durable **handoff**
+(a thing you can put on a shelf), not a live wire. This page is the map: what each stage produces,
+what it hands to the next, and the vocabulary the rest of these docs are built on.
+
+## The three stages, end to end
+
+<CardGrid>
+  <Card title="1. Autopsy — understand" icon="magnifier">
+    Take an artwork **bundle** and work out what it actually is: the runtime it needs, the crucial
+    components, and — for a broken piece — **every network host it reaches**. Deterministic tools
+    extract the evidence; an agentic analyst judges it. No VM, no repair.
+
+    **Produces:** a conservation-grade report **and** a machine-readable **revival contract** —
+    for each dead endpoint, the concrete format a revival has to reproduce.
+
+    [How the autopsy works →](/guides/the-autopsy/)
+  </Card>
+  <Card title="2. Workbench — revive" icon="laptop">
+    Clone an era-correct **golden** VM, apply the **revival techniques** the work needs, install
+    the artwork, and drive it until it runs. Capture the live network, freeze known-good states,
+    and define what "healthy" means. This is where the AI and the human are — expensive, and done
+    once per artwork.
+
+    **Produces:** a proven project — a running machine that *demonstrably* runs, plus the shims,
+    mirrors, and conservation **plugin(s)** it needs to keep running unattended.
+
+    [Inside the workbench →](/guides/the-workbench/)
+  </Card>
+  <Card title="3. Exhibition — run" icon="star">
+    The north star. A proven work is **baked** into one standalone image and handed to a dedicated
+    gallery machine, which plays it behind a self-healing heartbeat watchdog. On any fault it
+    reverts to the **ready-snapshot** in seconds — no boot, no AI, deterministically, forever.
+
+    **Produces:** a frozen, reproducible exhibition instance a museum can run for months.
+
+    [The exhibition runner →](/guides/the-exhibition/)
+  </Card>
+</CardGrid>
+
+<Aside type="tip" title="Where this actually stands">
+Stages **1 and 2 — autopsy and the workbench — are the working, documented system today.** Stage 3,
+the automatic hand-off to the exhibition runner, is the direction the whole method points at, not a
+finished feature. These docs describe what works now and flag what's planned. The underlying
+exhibition runner it grows out of is open source and battle-tested from a real exhibition.
+</Aside>
+
+## The handoffs — what actually crosses each boundary
+
+The stages are deliberately decoupled. Get the boundaries wrong and everything downstream rots, so
+each handoff is a concrete artefact:
+
+- **Autopsy → Workbench.** The report's suggested base VM pre-fills the golden picker, and the
+  revival contract tells the workbench *what a revived endpoint has to look like*. The workbench
+  reads these off the artwork's own durable drive.
+- **Workbench → Exhibition.** A **promotion bundle** — the baked image plus its boot config
+  (snapshot name and plugins), the conservation plugin, and signed provenance. The bundle carries
+  the *ready state*; the live **ready-snapshot** itself is stamped on the field machine, only after
+  the baked image proves it still runs there.
+
+## The moving parts
+
+The vocabulary the rest of the docs assume. One line each.
+
+<CardGrid>
+  <LinkCard
+    title="Bundle"
+    description="The artwork exactly as it arrived — the untouched original upload. Everything else is derived from it, and it is never modified."
+    href="/guides/bring-your-artwork/"
+  />
+  <LinkCard
+    title="Revival contract & verdict"
+    description="The autopsy's machine-readable output: the verdict (what the work is, in a sentence) plus, per dead endpoint, the exact format a revival must reproduce."
+    href="/guides/the-autopsy/"
+  />
+  <LinkCard
+    title="Golden base image"
+    description="An era-correct VM from the catalog — the right Windows or Mac of the work's time — cloned fresh per project so the artwork runs on the machine it expects."
+    href="/reference/goldens-and-guest-agents/"
+  />
+  <LinkCard
+    title="The in-guest agent"
+    description="A small per-OS helper inside the VM — the controller's hands in the guest: run commands, move files, send keys, take screenshots, read the event log."
+    href="/reference/goldens-and-guest-agents/"
+  />
+  <LinkCard
+    title="Revival technique"
+    description="A reusable, data-driven repair recipe the workbench applies to a running work — a shim, a mirror, a re-point of a dead endpoint — chosen from the work's capabilities."
+    href="/guides/the-workbench/"
+  />
+  <LinkCard
+    title="Plugin"
+    description="A conservation plugin: the declarative bring-up plan that boots and holds a specific work in its correct state, and rides the exhibition heartbeat."
+    href="/guides/the-exhibition/"
+  />
+  <LinkCard
+    title="Ready-snapshot"
+    description="A live memory + disk snapshot of the warmed, verified-good VM. A revert resumes the exact running state in 3–5 seconds with no boot — the exhibition's self-heal."
+    href="/guides/the-exhibition/"
+  />
+  <LinkCard
+    title="The egress doors"
+    description="The controlled exits a revived work is allowed to reach out through — pointed at an archive or a mirror, never the open live internet — so preserving a work never means freezing the real web."
+    href="/guides/network-and-egress/"
+  />
+</CardGrid>
+
+<Aside type="note" title="Why the network is its own moving part">
+For a broken artwork, its network reach is the thing you most need and most easily lose. The autopsy
+makes finding **every** endpoint a hard requirement; the workbench serves dead servers back from an
+archive; the exhibition keeps that fragility outside the frozen artwork, where it can be serviced
+without touching the work itself. Read the seam: [Network & egress](/guides/network-and-egress/).
+</Aside>
+
+## The layer model underneath
+
+The three stages are one method made operational: **research for as long as it takes to get the work
+into a three-layer runtime model, then bake the innermost layer and never touch it again.**
+
+- **Layer 1 — the conservation object.** The VM guest: OS, runtime, plugins, artwork. The workbench
+  authors it; the handoff freezes it as the ready-snapshot; it is never modified after that.
+- **Layer 2 — the preservation infrastructure.** The host controller and the archive-replay proxy —
+  serviceable, replaceable, and where the exhibition runner lives.
+- **Layer 3 — the managed external dependencies.** The live internet and other outside services,
+  isolated behind the egress doors so they can be swapped without disturbing the work.
+
+The reason for the split is a finding from six months of real exhibition operation: **every error
+inside the encapsulated environment recovered automatically; every failure outside it needed a
+human.** So Layer 1 is baked and inviolable, and all the fragility is pushed out to Layers 2 and 3.
+
+## Where each piece lives
+
+These docs are one site in a small family — one home per stage.
+
+<CardGrid>
+  <LinkCard title="vmctl.org — the hub" description="Where born-digital conservation came from, where it's going, and how to help." href="https://vmctl.org" target="_blank" />
+  <LinkCard title="autopsy.vmctl.org" description="Stage 1 — the artwork-autopsy analysis, its own home." href="https://autopsy.vmctl.org" target="_blank" />
+  <LinkCard title="research.vmctl.org" description="Stage 2 — the research workbench, plus the whitepaper host." href="https://research.vmctl.org" target="_blank" />
+  <LinkCard title="exhibition.vmctl.org" description="Stage 3 — the locked, long-running gallery runner." href="https://exhibition.vmctl.org" target="_blank" />
+</CardGrid>
+
+All the source lives under the ZKM org at [github.com/zkmkarlsruhe](https://github.com/zkmkarlsruhe),
+MIT licensed.
+
+## Read next
+
+<CardGrid>
+  <LinkCard title="The autopsy" description="What the analysis extracts and how to read the report." href="/guides/the-autopsy/" />
+  <LinkCard title="The workbench" description="Reviving a work on the research workbench." href="/guides/the-workbench/" />
+  <LinkCard title="Goldens & guest agents" description="The base images and the in-VM helpers." href="/reference/goldens-and-guest-agents/" />
+  <LinkCard title="Autopsy modules" description="The per-format analyzers, one by one." href="/reference/autopsy-modules/" />
+</CardGrid>

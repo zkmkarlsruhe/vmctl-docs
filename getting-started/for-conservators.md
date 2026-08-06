@@ -44,11 +44,11 @@ not its runtime's vendor boilerplate.
 
 Once analyzed, you clone the era-correct machine(s) and boot the work:
 
-- A broad library of **golden images**. Working today: **Windows 2000, XP / Server 2003, 7, 8.1,
-  10 (22H2)** — each with an in-guest **agent** so the controller can drive the guest — plus **Mac OS
-  9.2.2 (PowerPC)** with a MacPython agent. In progress: **Windows 11** (and the Windows 10/11 agent
-  transport), **Windows 98 SE** (the agent runs; period networking is being finalised), and **Mac OS X
-  Tiger (10.4)**.
+- A broad library of **golden images**. Working today: **Windows 98 SE, 2000, XP / Server 2003, 7,
+  8.1, 10 (22H2), 11** — each with an in-guest **agent** so the controller can drive the guest — plus
+  **Mac OS 9.2.2 (PowerPC)** with a MacPython agent, **Mac OS X 10.4 Tiger (PowerPC)**, and **Mac OS X
+  10.6 Snow Leopard (Intel)**. In progress: **Windows 98 SE** period networking (the agent runs; the
+  era NIC is being finalised).
 - **Pick more than one** base to compare fidelity (e.g. XP vs. 2000).
 - **Network capture** to watch what the work actually reaches at runtime.
 - **Save-points** to freeze a known-good running state.

@@ -5,6 +5,19 @@ title: "Runtime modules & guest agents"
 Two extension points that most contributions touch: teaching **autopsy** to understand a new kind of
 file, and giving **rvmc** a guest agent for another operating system.
 
+## Autopsy: teaching it a new runtime is a data edit
+
+The primary extension path writes **no code at all**. Runtime detection is data-driven: a single
+dispatcher walks `runtime/runtime-catalog.yaml`, where each entry is a self-contained runtime module —
+detection signals (extension / magic bytes / container structure / embedded strings), the analysis
+plan, the ordered environment recipe, fidelity notes, and the runtime's known endpoints. Teaching
+autopsy a new runtime means **adding one catalog entry**; the dispatcher loads every module whose
+`matches` fires (multi-runtime is normal), and unmatched formats fall through to the AI fallback
+module rather than a forced wrong guess.
+
+Write a new **extractor** only when a new *format tool* is actually needed — a parser for a container
+no existing tool reads. For that case, the doctrine below applies.
+
 ## Autopsy: per-kind extractors
 
 Autopsy handles each kind of code with its own module, and every module obeys the same doctrine:
@@ -41,22 +54,26 @@ which *asks*; a module must not decide an installer is runtime bloat and drop it
 
 ### Scoping: artwork vs. bundled runtime (distinct from preflight)
 
-Preflight is a whole-bundle question asked once, up front. Separately, a **scoping specialist** works
-*inside the analysis graph* on works that ship their whole runtime beside themselves — a JRE/JDK tree,
-a `node_modules`, a Python `site-packages`, a Processing or .NET runtime. Graphed member by member,
-that buries the artwork in thousands of nodes and mis-resolves the entry point into the runtime.
+Preflight is a whole-bundle question asked once, up front. Scope — which subtree is the work and
+which is the runtime it merely carries — is settled in three steps, in order:
 
-The same extract-then-judge split applies to scope:
-
-- A **deterministic detector** recognises the unambiguous vendored runtimes from structural signals
-  alone and **collapses each to a single opaque node** — **in the analysis graph only**. Nothing is
-  deleted; the runtime still ships into the VM.
-- A **scoping specialist sub-agent** judges the harder cases across ecosystems (JVM / Processing,
-  .NET, JS, Python), and **prefers to keep when unsure** — excluding the artwork is worse than graphing
-  a few extra dependency files.
+1. **The orient judge, first.** Right after preflight, a deterministic bundle portrait (the tree +
+   per-executable metadata) is put in front of an LLM judge that names the entry point(s) and the
+   work-vs-commodity partition — *before* anything is collapsed. The judged entry fills in at
+   LLM-fallback authority only; a deterministic or human entry always wins.
+2. **The anchor-aware collapse.** The deterministic detector recognises the unambiguous vendored
+   runtimes from structural signals alone (a JRE/JDK tree, a `node_modules`, a Python
+   `site-packages`, a Processing or .NET runtime) and **collapses each to a single opaque node** —
+   **in the analysis graph only**; nothing is deleted, the runtime still ships into the VM. The
+   collapse keeps the artwork's own anchors — the entry point and the orient-judged work members —
+   visible through the collapsed tree (a Unity build's launcher and `Assembly-CSharp.dll` survive
+   while the engine's `Build/` tree becomes one node).
+3. **The in-graph scoping specialist, for the hard cases.** A sub-agent judges the genuinely
+   ambiguous subtrees across ecosystems (JVM / Processing, .NET, JS, Python), and **prefers to keep
+   when unsure** — excluding the artwork is worse than graphing a few extra dependency files.
 
 A new extractor must respect this: don't drop or hide files a scoping decision owns. Surface them; the
-graph and the specialist decide what is opaque runtime and what is the work.
+orient judge, the collapse, and the specialist decide what is opaque runtime and what is the work.
 
 ## rvmc: guest agents
 

@@ -29,10 +29,12 @@ to a LiteLLM key** and hand it to the analysis. The mechanism:
 
 1. A budget-bearing group in your **identity provider (IdP)** carries a **`litellm_key`** attribute —
    the group's LiteLLM key value (created + budgeted in LiteLLM by you). One key per group, shared.
-2. A project belongs to a cohort group (the `groups` granted at provision).
-3. On dispatch, rvmc resolves `project → its group → the group's litellm_key` (read from the IdP,
-   cached ~5 min) and sends it as `llm_api_key` on `POST /jobs/drive`. autopsy runs that job on the
-   group's key — **only the key swaps; base URL and model aliases stay the server's.**
+2. A project always has at least one group: the `groups` granted at provision, or — when none are
+   given — the convention member group `proj-<pid>` that provisioning seeds.
+3. On dispatch, rvmc resolves `project → its groups (or [proj-<pid>] when the stored list is empty)
+   → the first group carrying a litellm_key` (read from the IdP, cached ~5 min) and sends it as
+   `llm_api_key` on `POST /jobs/drive`. autopsy runs that job on the group's key — **only the key
+   swaps; base URL and model aliases stay the server's.**
 
 If no group carries a key (or there is no IdP — e.g. `RVMC_AUTH_MODE=local`), rvmc sends no key and
 autopsy uses the `AUTOPSY_LLM__*` server default. So self-host needs nothing here.

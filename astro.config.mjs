@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
+import starlightThemeRapide from 'starlight-theme-rapide';
 
 // docs.vmctl.org — a static Starlight site. No runtime, no external CDNs/web fonts —
 // all assets bundled locally, honoring the family self-hosted rule.
@@ -9,6 +10,7 @@ export default defineConfig({
   outDir: './dist',
   integrations: [
     starlight({
+      plugins: [starlightThemeRapide()],
       title: 'vmctl',
       favicon: '/favicon.svg',
       description:
@@ -39,6 +41,7 @@ export default defineConfig({
           items: [
             { label: 'For artists & historians', slug: 'getting-started/for-artists-and-historians' },
             { label: 'For conservators', slug: 'getting-started/for-conservators' },
+            { label: 'How it fits together', slug: 'getting-started/how-it-fits-together' },
             { label: 'Self-host quickstart', slug: 'getting-started/quickstart-self-host' },
           ],
         },
@@ -47,6 +50,9 @@ export default defineConfig({
           items: [
             { label: 'Bring your artwork', slug: 'guides/bring-your-artwork' },
             { label: 'The autopsy', slug: 'guides/the-autopsy' },
+            { label: 'The workbench', slug: 'guides/the-workbench' },
+            { label: 'Network & egress', slug: 'guides/network-and-egress' },
+            { label: 'The exhibition', slug: 'guides/the-exhibition' },
             { label: 'Bring your own AI', slug: 'guides/bring-your-own-ai' },
             { label: 'Working in the VM', slug: 'guides/working-in-the-vm' },
           ],
@@ -71,7 +77,11 @@ export default defineConfig({
         },
         {
           label: 'Reference',
-          items: [{ label: 'Configuration', slug: 'reference/configuration' }],
+          items: [
+            { label: 'Configuration', slug: 'reference/configuration' },
+            { label: 'Autopsy modules', slug: 'reference/autopsy-modules' },
+            { label: 'Goldens & guest agents', slug: 'reference/goldens-and-guest-agents' },
+          ],
         },
         {
           label: 'Whitepaper',
