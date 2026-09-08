@@ -3,7 +3,7 @@
   "type": "module",
   "version": "0.1.0",
   "private": true,
-  "description": "docs.vmctl.org — the vmctl documentation site (Astro Starlight)",
+  "description": "docs.vmctl.org \u2014 the vmctl documentation site (Astro Starlight)",
   "license": "MIT",
   "scripts": {
     "dev": "astro dev",
@@ -13,8 +13,8 @@
     "astro": "astro"
   },
   "dependencies": {
-    "@astrojs/starlight": "^0.36.0",
-    "astro": "^5.14.0",
-    "starlight-theme-rapide": "^0.5.2"
+    "@astrojs/starlight": "^0.42.0",
+    "astro": "^7.3.2",
+    "starlight-theme-rapide": "^0.6.0"
   }
 }

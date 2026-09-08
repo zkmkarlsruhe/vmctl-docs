@@ -16,7 +16,6 @@ export default defineConfig({
       description:
         'Keeping born-digital artworks alive: tear a work apart to find out what it is, ' +
         'rebuild the machine it needs, and run it again. A ZKM open-source project.',
-      tagline: 'Born-digital art conservation toolkit',
       social: [
         {
           icon: 'github',
