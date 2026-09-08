@@ -84,6 +84,13 @@ export default defineConfig({
           ],
         },
         {
+          label: 'Rechtliches',
+          items: [
+            { label: 'Impressum', slug: 'impressum' },
+            { label: 'Datenschutzerklärung', slug: 'datenschutz' },
+          ],
+        },
+        {
           label: 'Whitepaper',
           items: [
             { label: 'Read the whitepaper (PDF)', link: 'https://research.vmctl.org/whitepaper.pdf', attrs: { target: '_blank' } },

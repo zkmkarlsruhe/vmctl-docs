@@ -1,6 +1,6 @@
 ---
 title: "rvmc — A Research Workbench for Born-Digital Art"
-subtitle: "The Research VM Controller: browser-based, AI-assisted analysis and conservation of legacy software artworks"
+subtitle: "The Research VM Controller: agentic restoration of legacy software artworks — a browser-based workbench where an AI analyst does the understanding and drives the revival"
 author: "Marc Schütze"
 date: "July 2026"
 ---
@@ -10,6 +10,18 @@ date: "July 2026"
 > edges — some components, the wording, parts of the structure — are still moving; section 10 is my
 > honest account of what is built and what is not. I share it early to invite collaboration, not as
 > a finished product.
+
+> **On how this software was made.** The system described here — rvmc, and the analysis service
+> around it — is *AI vibe-coded*: I direct AI agents, and they write the code, the tests and most of
+> the documentation. I state this plainly because it bears on how you should read the results. I am
+> one conservator facing a field where every artwork is a different decade, a different runtime and
+> a different undocumented format; covering that surface by hand, at the speed the disks are
+> failing, is not something I can do. The honest comparison is not an AI-written tool against a
+> hand-written one, it is this tool against no tool. What I do about the obvious risk is
+> architectural: facts are extracted deterministically and carry their evidence, coverage is
+> reported honestly including where an analysis only got halfway, and every claim a report makes
+> can be checked back against the artwork. Generated code still carries generated blind spots, so
+> nothing the system asserts is a verdict — it is where a conservator starts.
 
 ## Abstract
 
@@ -32,6 +44,20 @@ machine, running the work, and recording what happened — always on request, ne
 its own. rvmc grows out of ZKM's open-source *exhibition-vm-controller* (MIT-licensed), from which I
 deliberately removed one thing above all: the automatic roll-back, so that a research machine never
 silently undoes the researcher's — or the agent's — work.
+
+A colleague, after seeing this run, called it *an interface to a black box*. I have not found a
+better description. The box does not open: a compiler destroyed the names the artist gave, an
+undocumented binary format swallowed the structure, the video hardware the piece spoke through is
+gone from the world. What the system builds is a way to reach in — the Max patcher written back out
+as text so its author's own annotations can be read again, the `serial.device` a MIDI module opens
+naming the wire between two machines nobody can boot, a DVD's navigation program listed with the
+places it rolls a die. Every one of those is an interface, not an understanding, and the difference
+matters: the report is where a conservator starts, not what they conclude.
+
+I call this approach **agentic restoration**, and it stops at the gallery door. Agents are how the
+work is understood and brought back; they are not how it is shown. What leaves the workbench for an
+exhibition is a frozen, reproducible machine that behaves the same on the first morning and the
+hundredth — agentic restoration, deterministic exhibition.
 
 ---
 
