@@ -2,9 +2,9 @@
 # Export a UI-free PNG of an .excalidraw scene from the live ZKM Excalidraw via CDP.
 # Hides Excalidraw's DOM UI layer, then screenshots a clip computed from the scene bbox.
 # Usage: python3 export_clean.py architecture-paper.excalidraw architecture-paper.png
-import json, urllib.request, time, base64, websocket, sys
+import json, os, urllib.request, time, base64, websocket, sys
 
-DBG="http://localhost:9222"; URL="https://sketch.tools.zkm.de/"
+DBG="http://localhost:9222"; URL=os.environ.get("EXCALIDRAW_URL", "https://excalidraw.com/")
 SCENE=sys.argv[1] if len(sys.argv)>1 else "architecture-paper.excalidraw"
 SHOT=sys.argv[2] if len(sys.argv)>2 else "architecture-paper.png"
 PAD=28        # white margin around the diagram (CSS px)

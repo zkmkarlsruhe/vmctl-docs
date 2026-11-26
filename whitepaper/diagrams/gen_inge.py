@@ -64,7 +64,7 @@ arrow(470,450,345,508); arrow(610,458,620,520)
 label(205,648,"Wo das alles läuft:",fs=15,color="#2f9e44")
 box(200,672,820,66,"🇪🇺  Europäische Forschungs-Infrastruktur (GARR · IT4LIA, Italien/EU)\nKI-Rechenzeit gratis für Hochschulen · kein eigener Serverbetrieb","managed",14,dashed=True)
 
-scene={"type":"excalidraw","version":2,"source":"https://sketch.tools.zkm.de",
+scene={"type":"excalidraw","version":2,"source":"https://excalidraw.com",
        "elements":elements,"appState":{"gridSize":None,"viewBackgroundColor":"#ffffff"},"files":{}}
 out="topology-inge.excalidraw"
 json.dump(scene,open(out,"w"),indent=2); json.load(open(out))

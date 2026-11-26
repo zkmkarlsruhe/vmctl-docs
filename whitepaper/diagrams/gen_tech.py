@@ -94,7 +94,7 @@ arrow([(56,510),(30,510),(30,330),(56,330)],lbl="git push (commits/reverts)",col
 label(40,690,"Fundament:",fs=14,color="#2f9e44")
 box(40,712,1245,60,"GARR Cloud (OpenStack IaaS, IT/EU) — VMs · GARR-Cubbit S3 · IDEM-Föderation    |    Werk-VMs: nested-virt ODER dedizierte Bare-Metal-Node    |    Archiv: Zenodo-DOIs (später)","managed",13,dashed=True)
 
-scene={"type":"excalidraw","version":2,"source":"https://sketch.tools.zkm.de",
+scene={"type":"excalidraw","version":2,"source":"https://excalidraw.com",
        "elements":elements,"appState":{"gridSize":None,"viewBackgroundColor":"#ffffff"},"files":{}}
 out="topology-tech.excalidraw"
 json.dump(scene,open(out,"w"),indent=2); json.load(open(out))

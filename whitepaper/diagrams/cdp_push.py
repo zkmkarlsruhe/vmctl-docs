@@ -6,11 +6,11 @@
 #   1) launch chromium with a debug port (outside any restricted sandbox):
 #        setsid /usr/lib/chromium/chromium --remote-debugging-port=9222 \
 #          --user-data-dir=$HOME/.cache/chrome-cdp --no-first-run \
-#          "https://sketch.tools.zkm.de/" &
+#          "$EXCALIDRAW_URL" &
 #   2) python3 cdp_push.py topology-tech.excalidraw tech-shot.png
-import json, urllib.request, time, base64, websocket, sys
+import json, os, urllib.request, time, base64, websocket, sys
 
-DBG="http://localhost:9222"; URL="https://sketch.tools.zkm.de/"
+DBG="http://localhost:9222"; URL=os.environ.get("EXCALIDRAW_URL", "https://excalidraw.com/")
 SCENE=sys.argv[1] if len(sys.argv)>1 else "topology-tech.excalidraw"
 SHOT=sys.argv[2] if len(sys.argv)>2 else "shot.png"
 

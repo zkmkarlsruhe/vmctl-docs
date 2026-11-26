@@ -76,7 +76,7 @@ arrow([(855,328),(855,386)],lbl="richtet ein",lblpos=(855,360))
 label(50,608,"Fundament:",fs=14,color="#2f9e44")
 box(50,628,910,58,"🇪🇺  Europäische Forschungs-Infrastruktur (GARR · IT4LIA, Italien/EU)\ngratis für Hochschulen · kein eigener Serverbetrieb","managed",14,dashed=True)
 
-scene={"type":"excalidraw","version":2,"source":"https://sketch.tools.zkm.de",
+scene={"type":"excalidraw","version":2,"source":"https://excalidraw.com",
        "elements":elements,"appState":{"gridSize":None,"viewBackgroundColor":"#ffffff"},"files":{}}
 out="topology-mid.excalidraw"
 json.dump(scene,open(out,"w"),indent=2); json.load(open(out))

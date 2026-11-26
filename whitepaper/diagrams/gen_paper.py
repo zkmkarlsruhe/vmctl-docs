@@ -123,7 +123,7 @@ connect(controller,"bottom",xp,"top",route="v",
 connect(facilities,"bottom",mac,"top",route="v",
         lbl="observe · display",color="#e8590c",lblpos=(800,614))
 
-scene={"type":"excalidraw","version":2,"source":"https://sketch.tools.zkm.de",
+scene={"type":"excalidraw","version":2,"source":"https://excalidraw.com",
        "elements":elements,"appState":{"gridSize":None,"viewBackgroundColor":"#ffffff"},"files":{}}
 out="architecture-paper.excalidraw"
 json.dump(scene,open(out,"w"),indent=2); json.load(open(out))
