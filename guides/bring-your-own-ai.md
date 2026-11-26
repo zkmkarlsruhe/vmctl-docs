@@ -45,6 +45,11 @@ endpoint), **OpenRouter**, **Groq/Mistral/Azure**, and **self-hosted Ollama / vL
 gives you a base URL, a key, and a model name, it works. See
 [AI configuration](/operations/ai-configuration/).
 
+The analysis does not use one model for everything: it routes each kind of call (cheap labelling,
+the analyst's tool loop, the final synthesis, the narration) to a tier, and each tier has its own
+`AUTOPSY_LLM__ALIAS_*` key and an optional fallback chain. `ALIAS_AGENT` alone sets only the
+analyst's tier. See [Model tiers](/reference/autopsy-models/) for every key.
+
 ## What the key covers (and what it doesn't)
 
 - **The autopsy analysis** — the expensive agentic run that reads the artwork — uses your key

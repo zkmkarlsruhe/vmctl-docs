@@ -307,3 +307,6 @@ tokens only where they earn it:
 The pipeline never hardcodes a model id; it names a capability, and your configuration decides which
 model backs each tier. That is what lets a careful mix — a strong explorer, a big finaliser, cheap
 models for the volume work — keep a serious analysis affordable.
+
+Every capability, its config key and its fallback chain are listed in
+[Model tiers](/reference/autopsy-models/).

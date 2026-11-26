@@ -35,6 +35,48 @@ The hardened, production posture used at ZKM:
 
 This is the right mode for a shared, internet-reachable deployment with several users.
 
+### The trusted-proxy secret (`RVMC_PROXY_SECRET`)
+
+In `forward` mode rvmc does not trust the Authentik headers alone. A request is authenticated only
+when it also carries the header `X-RVMC-Proxy` with the value of `RVMC_PROXY_SECRET`
+(`rvmc/auth.py`, `_proxy_ok` and `current_user`). The comparison is constant-time.
+
+- **Secret missing or wrong:** the request is answered `401 untrusted proxy` before any identity
+  header is read.
+- **`RVMC_PROXY_SECRET` empty (the default):** every forward-auth request is `401`. Set it before
+  you start a `forward` deployment.
+
+This closes a direct path to the app port: a project container or a LAN peer that reaches rvmc
+without going through the proxy could otherwise send its own `X-authentik-username`.
+
+The proxy must therefore:
+
+1. remove any client-supplied `X-authentik-*` and `X-RVMC-Proxy` headers at the edge, and
+2. set `X-RVMC-Proxy: <secret>` on every request it forwards to rvmc, overwriting a client copy.
+
+With Traefik this is a `headers` middleware with `customRequestHeaders` (the ZKM deployment does
+it in its `strip-ak` middleware), placed in front of the rvmc router together with forward-auth:
+
+```yaml
+http:
+  middlewares:
+    strip-ak:
+      headers:
+        customRequestHeaders:
+          X-RVMC-Proxy: "<the value of RVMC_PROXY_SECRET>"
+```
+
+Keep the secret out of the repository, like any other credential. The same secret gates three
+other things:
+
+- the MCP endpoints accept an `X-authentik-username` only together with a matching `X-RVMC-Proxy`
+  (API tokens and the MCP token work without it);
+- a chat-forwarded admin role is honoured only behind the trusted proxy;
+- `/plugins/…` serves the plugin UI only to requests that carry the secret; guests on
+  `RVMC_GUEST_NETWORK_CIDRS` get the backend request handler only.
+
+`local` mode does not read the secret for the REST API.
+
 ## Choosing
 
 | | `local` | `forward` |

@@ -43,6 +43,27 @@ That's the keystone that makes rvmc fork-and-run. The default mode is `forward` 
 multi-tenant behind a reverse proxy) — see [Auth modes](/operations/auth-modes/). Point it at
 your golden-image storage and your libvirt.
 
+### A bootable golden
+
+rvmc boots only what its catalog lists:
+
+- **Catalog file.** `RVMC_CATALOG_PATH`, default `bases/catalog.yaml` relative to the directory you
+  start rvmc in. Each entry names a base `id`, its `os` label, the disk `path` and the `hw`
+  settings.
+- **Disk paths.** A relative `path` resolves against the catalog file's folder, so the qcow2
+  files can sit next to the catalog. Per-artwork bases kept outside git go into
+  `RVMC_WORK_CATALOG_DIR` and need absolute paths.
+- **Where goldens come from.** The repository ships the catalog entries, not the disk images.
+  Goldens with a proprietary operating system are not shared: you build them from your own
+  installation media and licence, following the shared recipes. See
+  [Goldens & guest agents](/reference/goldens-and-guest-agents/) and
+  [Licensing & sharing](/reference/licensing/).
+- **Classic-Mac goldens** need extra emulators and a host ROM; see
+  [Dependencies](/operations/dependencies/#classic-mac-goldens-extra-emulators).
+
+Then `rvmc vm start --project <pid> --base <id>` (or the web app) clones and boots it. See the
+[rvmc command line](/reference/rvmc-cli/).
+
 ## 2. The autopsy service
 
 Autopsy analyzes bundles as jobs. The easy path is Docker Compose — clone the superset recursively

@@ -78,7 +78,12 @@ export default defineConfig({
           label: 'Reference',
           items: [
             { label: 'Configuration', slug: 'reference/configuration' },
+            { label: 'rvmc command line', slug: 'reference/rvmc-cli' },
+            { label: 'rvmc HTTP API', slug: 'reference/rvmc-api' },
+            { label: 'Workbench features', slug: 'reference/rvmc-features' },
             { label: 'Autopsy modules', slug: 'reference/autopsy-modules' },
+            { label: 'Autopsy model tiers', slug: 'reference/autopsy-models' },
+            { label: 'Autopsy reports & export', slug: 'reference/autopsy-reports' },
             { label: 'Goldens & guest agents', slug: 'reference/goldens-and-guest-agents' },
             { label: 'Glossary', slug: 'reference/glossary' },
             { label: 'Longevity & exit', slug: 'reference/longevity-and-exit' },

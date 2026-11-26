@@ -236,12 +236,15 @@ program runs inside the VM and talks to the workbench over a **host-only private
 direct line between host and guest that, by design, sits on no network the artwork could ever
 reach. I built the channel *multi-lane* — a small pool of independent lanes, so that a long-running
 operation on one lane never blocks control or screen traffic on another (control and file-transfer
-lanes pinned, heavier calls spread across a worker pool); the helper and host exchange
-newline-delimited JSON-RPC messages. In practice I run it at a **single lane** today, and not
+lanes pinned, heavier calls spread across a worker pool). Helper and host speak one small wire
+format, *VA1*, on every guest and every channel: short framed messages with a checksum, so a frame
+damaged on a noisy serial line costs only that frame. The same frames also run over TCP port 9009
+for guests that have a network stack, and over a plain serial line for the oldest machines. VA1 has
+no token and no login; access control is the host's job. In practice I run it at a **single lane**
+today, and not
 because I want to: more than two of the underlying virtual serial ports destabilise the driver on
 modern Windows (10/11), and I have not yet found the fix. It is one of the open problems I am least
-happy about (section 10). (I have specified and prototyped a more compact length-prefixed protocol,
-*RVMC-WIRE/1*, as a future upgrade.) On Windows this helper can run
+happy about (section 10). On Windows this helper can run
 commands, read and write files, read the system registry, photograph the screen, and — most
 usefully — *install software from a virtual CD by clicking through its installer dialogs
 automatically* (using a Windows automation language, AutoIt, for the clicking). A counterpart
@@ -701,12 +704,15 @@ descriptions above.
   network — built as a *multi-lane* pool (control and file-transfer lanes pinned, heavier calls
   round-robined across worker lanes) so a long-running call never saturates the channel. I run it at
   a **single lane** today, because more than two virtio-serial ports destabilise the virtio-win
-  driver on Windows 10/11; widening it there is still open. Frames are newline-delimited
-  JSON-RPC 2.0. (A more compact length-prefixed protocol,
-  *RVMC-WIRE/1* — 4-byte big-endian length prefixes, id-tagged interleaved request/response,
-  per-request timeouts, heartbeats and auto-reconnect — is specified and prototyped as a future
-  upgrade, not yet on the main line.) The Mac OS 9 agent (MacPython 2.3) is instead reached over
-  the guest's emulated network (HTTP/TCP), its IP discovered from the libvirt DHCP lease table.
+  driver on Windows 10/11; widening it there is still open. The wire is *VA1* (contract 1.1): a
+  one-line text header (start marker, request id, type, payload kind, body length, CRC-32) followed
+  by the body, binary data raw rather than base64, resynchronising after garbage on a serial line.
+  It replaced the earlier newline-delimited JSON-RPC wire and the HTTP wires of the Mac agents.
+  The same frames run over virtio-serial, over TCP port 9009 (the guest listens; every guest with a
+  TCP stack, including Mac OS 9, whose IP the host takes from the dnsmasq lease of the libvirt bridge)
+  and over a serial line (the 68k Mac's printer port). VA1 carries
+  no token and no login: the guest trusts every caller that can reach it, so access control stays
+  at the host.
 - **Web routing and access:** Traefik as reverse proxy with per-path prefix stripping; Authentik as
   single sign-on via forward-auth (resolving identity from the proxied `X-authentik-*` headers).
   Brokering to institutional federation (eduGAIN and similar) over OIDC/SAML is planned; the

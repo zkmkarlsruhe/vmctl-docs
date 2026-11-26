@@ -37,6 +37,9 @@ findings. All parse, never execute. Guarded tools that wrap an external binary d
   …); only a bare guess is left eligible for the LLM to disambiguate.
 - **`director_cast`** — carves the RIFX/XFIR movie(s) out of a Director projector `.exe` into
   standalone `.dir`/`.dcr` members so the Lingo decompiler can read the artwork, not the projector.
+- **`macos_bundle`** — the launch manifest of a Mac OS X bundle (`Contents/Info.plist`): whether the
+  bundle is launched (`APPL`) or host-loaded (screen saver, plug-in, preference pane), its executable,
+  principal class, and declared minimum OS for the base-VM pick.
 
 ### Format & content identification
 
@@ -50,6 +53,17 @@ findings. All parse, never execute. Guarded tools that wrap an external binary d
   dependency the runbook must provision.
 - **`validate`** / **`extract_meta`** — format well-formedness (JHOVE) and rich recursive metadata
   (Apache Tika), each reached over an optional side-car.
+- **`exif`** — embedded metadata via ExifTool; the creating-application tag is an entry-point clue,
+  so findings land on the guest layer. Degrades to a `tool-missing` note without the binary.
+
+### Shipped documentation & identity
+
+- **`authored_docs`** — the Read Me a publisher or author shipped with the work: its text plus
+  `launch`, `requirements` and `credits` hints, each with its source sentence, at publisher authority.
+- **`identity_clues`** — gathers the strings that say what the work is (volume name, Read Me ©
+  lines, Director credits and file-info, `vers` resources, `Info.plist` copyright, document metadata,
+  file dates) into one finding, each with its source. Not a per-member tool: a KB-wide pass the
+  pipeline runs once after the deep reads; which clue names the artwork is the analyst's call.
 
 ### Binary & format parsing
 
@@ -65,6 +79,17 @@ findings. All parse, never execute. Guarded tools that wrap an external binary d
 - **`nes_rom`** — iNES/NES 2.0 header parse: mapper, battery SRAM, CHR-ROM/RAM, region/timing, title.
 - **`max_patch`** — reads a Cycling '74 Max patch (plain JSON): Max major version and the
   network-capable objects with their literal endpoints.
+- **`max_semantics`** — not a tool of its own: the helper `max_patch` uses to rebuild a Max 2/3
+  patcher tree (boxes, resolved connections, menu/table/preset data, a parameter table).
+- **`source_map`** — writes the original sources a JavaScript source map carries in
+  `sourcesContent` to `analysis/sourcemap/<artifact>/`, so they enter the source inventory; reports
+  the map's `sources` list either way.
+- **`amiga`** — the Amiga file family as three tools: `amiga_iff` (IFF ILBM display mode and size,
+  8SVX sample rate), `amiga_hunk` (HUNK executable inventory and the resident libraries the loader
+  needs), `amiga_icon` (Workbench `.info` default tool and tooltypes).
+- **`dvd_ifo`** — DVD-Video IFO navigation parse: title/PGC inventory and the disc's program
+  behaviour (random register sets, self-loops, infinite stills, button count), so an aleatoric disc
+  is not reduced to a linear rip.
 - **`firefox_ext`** — Firefox/Mozilla `.xpi` analyzer across both eras (legacy XUL `install.rdf`,
   modern `manifest.json`), pinning the period-Firefox range.
 
@@ -86,6 +111,36 @@ what the work does — into behaviour findings, without running it:
 - **`qt_behavior`** — a `.mov`'s interactive behaviour: wired sprite actions, HREF/QTVR tracks,
   external media references.
 
+### Classic-Mac code, layout & hardware
+
+- **`mac_code`** — disassembles the 68k code in classic-Mac code resources (`CODE`, `XCMD`, `DRVR`,
+  `mAxL`, …), split into functions at MacsBug symbol names, with A-line traps named and counted.
+- **`hardware_bus`** — which hardware bus a classic-Mac code resource speaks through (SCSI via
+  `_SCSIDispatch`, serial ports by driver name), so an attached device becomes a recorded dependency.
+- **`nba_support`** — for a HyperStudio stack, which of its New Button Actions a bundled Mac OS X
+  player carries a native replacement for (name present as a C string) and which not. Extracts, does
+  not judge.
+- **`finder_layout`** — the classic-Mac Finder state of an unpacked volume read as content: window
+  rects and views, icon positions and the lattices they form, custom icons, what opens on mount, with
+  a PNG schematic for notable windows. Runs once per bundle.
+
+### Music, MIDI & authoring-language control files
+
+- **`sampler_disk`** — Roland S-7xx sampler floppies: per performance part the MIDI channel, patch,
+  key map and samples, each part a `midi-listen` finding.
+- **`orpheus_control`** — control files of the Amiga Orpheus MIDI-controlled video sequencer: MIDI
+  channel, accepted notes, and which note plays which frame range (`midi-listen`).
+- **`anyflo_fon`** — Anyflo-language `.fon` source (catalog `anyflo`), told apart from a Windows font
+  by a vocabulary score, never by extension alone.
+
+### Shared helpers
+
+Underscore-prefixed modules are skipped by the tool auto-import: `_capped_read` (the one bounded
+whole-file read every tool uses on untrusted members), `_hfs` (the out-of-process classic HFS / HFS+
+extractor behind `unpack`), and `_sidecar_http` (the one guarded HTTP client for the JHOVE and Tika
+side-cars). `data/` holds the lookup tables some tools read (Mac traps, Max stock objects, Anyflo
+builtins, a hardware catalog).
+
 ## The LLM layer — `ai/`
 
 The LLM layer. The AI framework (pydantic-ai) is import-banned everywhere else — enforced by a ruff
@@ -103,6 +158,7 @@ here; every module degrades to a deterministic fallback if the model or a side-c
   as its graph tools (the retired standalone "identify" stage, now folded into the analyst session).
 - **`tiers`** — the only place capability names (investigate / finalize / navigate / classify / reflect /
   vision / code) map to model tiers. A model swap is one config line; a re-tiering is one edit here.
+  Every tier, its config key and its fallbacks: [Model tiers](/reference/autopsy-models/).
 - **`pydanticai`** / **`judge`** — the framework adapter, and the standalone grounded-judgment
   primitive (`judge()` / `ajudge()`) any step can call when it has extracted evidence but must not
   hardcode the interpretation.
@@ -254,12 +310,23 @@ that stays standing even when the AI layer is degraded.
 
 The presentation layer over the finished KB — rendering only, no analysis:
 
-- **`report_html`** — the self-contained HTML report a conservator reads.
-- **`svg_render`** — the run-graph and behaviour-map SVGs embedded in it.
-- **`artifacts`** — writes the deliverable files (report, KB, manifests) into the job's output.
+- **`report_html`** — the self-contained HTML technical annex (`report.html`).
+- **`researcher`** — the plain-language researcher report (`researcher-report.html`), rendered
+  deterministically from the same manifest.
+- **`report_print`** / **`pdf`** — the print twin of the annex and the one WeasyPrint owner that lays
+  both reports out as PDF.
+- **`rerender`** — rebuilds the deterministic parts of a written record with the current code, no
+  model call.
+- **`svg_render`** — the run-graph and behaviour-map SVGs embedded in the reports.
+- **`artifacts`** — writes the deliverable files (manifest, KB, runbook, reports, PDFs) into the
+  job's `analysis/` record.
+
+File names, commands and routes: [Reports & export](/reference/autopsy-reports/).
 
 ## See also
 
 - [The autopsy](/guides/the-autopsy/) — what the analysis produces and how to read it.
+- [Model tiers](/reference/autopsy-models/) — capabilities, aliases, fallbacks.
+- [Reports & export](/reference/autopsy-reports/) — the record, the two reports, PDF and re-render.
 - [Architecture](/contributing/architecture/) — the pipeline shape and the deterministic/LLM seam.
 - [Runtime modules](/contributing/runtime-modules/) — how to teach autopsy a new file type.
