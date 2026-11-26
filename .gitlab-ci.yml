@@ -28,7 +28,7 @@ build:image:
       /kaniko/executor
       --context $CI_PROJECT_DIR
       --dockerfile $CI_PROJECT_DIR/Dockerfile
-      --destination $IMAGE:$CALVER
+      $( [ "$CI_COMMIT_BRANCH" = "$CI_DEFAULT_BRANCH" ] && echo --destination $IMAGE:$CALVER )
       --destination $IMAGE:$CI_COMMIT_SHORT_SHA
   artifacts:
     reports:
@@ -37,36 +37,12 @@ build:image:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
 
-deploy:gitops:
-  stage: deploy
-  needs: ["build:image"]
-  image: $CI_REGISTRY/dockerhub-cache/library/alpine:3.22
-  before_script:
-    - apk add --no-cache git
-  script:
-    - git config --global user.email "vmctl-docs-ci@mutech.zkm.de"
-    - git config --global user.name "vmctl-docs-ci"
-    - git clone --depth 1 "https://oauth2:${GITOPS_TOKEN}@${GITOPS_REPO}" gitops
-    - cd gitops
-    - sed -i "s#${IMAGE}:[^[:space:]\"]*#${IMAGE}:${CALVER}#" docker-compose.yml
-    - git add docker-compose.yml
-    - |
-      if git diff --cached --quiet; then
-        echo "pin already at ${CALVER}, nothing to commit"
-      else
-        git commit -m "deploy vmctl-docs ${CALVER} (docs@${CI_COMMIT_SHORT_SHA})"
-        git push origin HEAD:main
-        echo "pinned gitops -> ${IMAGE}:${CALVER}"
-      fi
-  rules:
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
-
 # On main (after prior stages pass): tell the vmctl superproject to bump its pointer
 # to this commit, so the superproject auto-tracks this repo's main. Uses the built-in
 # .post stage (runs last, only on prior-stage success). Needs SUPERPROJECT_TRIGGER_TOKEN.
 update-superproject:
   stage: .post
-  image: curlimages/curl:latest
+  image: curlimages/curl:latest@sha256:3fb7e13e5d179a845c97d78204f3f1064d1907037f26a3ebf91710571151fd93
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   script:
@@ -74,6 +50,20 @@ update-superproject:
       curl --fail --silent --show-error --request POST
       --form "token=${SUPERPROJECT_TRIGGER_TOKEN}"
       --form "ref=main"
-      --form "variables[SUBMODULE]=docs"
+      --form "variables[SUBMODULE]=vmctl-docs"
       --form "variables[SHA]=${CI_COMMIT_SHA}"
       "https://git.zkm.de/api/v4/projects/1357/trigger/pipeline"
+
+# After a default-branch build, run Renovate for the deploy repo(s) only. Renovate
+# bumps the datever pin in gitops (automerge), Portainer deploys. The build never
+# writes into a deploy repo itself.
+trigger:renovate:
+  stage: .post
+  trigger:
+    project: MuTech/infra/utilities/renovate-bot
+    branch: main
+  variables:
+    RENOVATE_REPOSITORIES: "MuTech/fleet/gitops/vmctl.docker/vmctl-docs"
+    RENOVATE_AUTODISCOVER: "false"
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH

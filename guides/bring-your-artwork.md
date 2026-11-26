@@ -7,8 +7,9 @@ workbench it appears as a vertical set of steps whose completed-state is **deriv
 project's real state** (not a local wizard), so it's resumable across sessions and shared
 between collaborators.
 
-> The flow ends today at a running, verified research VM. The eventual step — locking the
-> result into **evmctl** for unattended exhibition — is the north star, not yet wired.
+> The flow ends at a running, verified research VM. Locking the result into **evmctl** for
+> unattended exhibition is a separate step: promotion, then baking and import on the gallery
+> machine — see [The exhibition](/guides/the-exhibition/).
 
 ## Step 1 — Identity
 
@@ -21,9 +22,9 @@ hint about the OS).
 
 Upload the artwork's original bundle. It's stored **immutable** in the project's `artwork/`
 and never modified; every later artifact is derived from it. Upload the artwork's *own* files —
-the projector/app plus its casts/data — not a runtime installer (see step 1.5).
+the projector/app plus its casts/data — not a runtime installer (see step 2.5).
 
-## Step 1.5 — Preflight (the checkpoint)
+## Step 2.5 — Preflight (the checkpoint)
 
 After upload, a fast deterministic pass unpacks and inspects the bundle **before** the expensive
 analysis. Two outcomes:
@@ -40,7 +41,7 @@ analysis. Two outcomes:
 Preflight **never rejects** — it only asks. It exists so the analysis studies the art, not its
 runtime's vendor boilerplate.
 
-## Step 2 — Autopsy
+## Step 3 — Autopsy
 
 The analysis runs. A deterministic layer extracts the ground truth (formats, entry point,
 dependencies, and every network indicator); an agentic **analyst** then maps the crucial parts,
@@ -48,24 +49,26 @@ judges each network endpoint, and writes the report. It runs with **no caps** �
 coherent picture or you cancel — and shows a live progress log; a **Cancel** button composes a
 partial report from whatever it found so far (never a lost run).
 
-You need an LLM for this step — [bring your own AI](/guides/bring-your-own-ai/).
+The deterministic layer needs no AI: without a model the report is still complete (formats, run-graph,
+entry point, dead-endpoint flags). The analyst and its interpretation need a model —
+[bring your own AI](/guides/bring-your-own-ai/).
 
 Output: verdict, entry point, suggested base VM, suggested runtimes, network endpoints, and the
 revival runbook. See [The autopsy](/guides/the-autopsy/).
 
-## Step 3 — Base VM(s)
+## Step 4 — Base VM(s)
 
 The report is shown *before* you choose, so the choice is informed. Then you pick the era-correct
 machine(s) from the golden-image catalog — the analysis pre-checks its suggestion(s). This is a
 **multi-select**: check more than one (e.g. Windows XP *and* Windows 2000) and **Clone & boot**
 starts one VM per checked golden, so you can compare how the work behaves across eras.
 
-## Step 4 — Helpers
+## Step 5 — Helpers
 
 Stock the runtimes the work needs (players, libraries) onto the machine, guided by the analysis's
 tool suggestions.
 
-## Step 5 — Into the workbench
+## Step 6 — Into the workbench
 
 The original plus the helpers ride a data-link CD into the guest — no manual copying. Attach it to
 a running VM, open the screen, and the work is in front of you.
@@ -76,5 +79,6 @@ save known-good states.
 ## What "done" means today
 
 A work is *done* in the current system when it boots and runs verifiably in an era-correct VM, with
-a report and runbook documenting how. Freezing that into a long-running exhibition instance
-(evmctl) is the planned next stage.
+a report and runbook documenting how. Handing it to a long-running exhibition instance (evmctl) is
+the next stage: `evmctl-import` takes the promoted bundle onto the gallery machine. See
+[The exhibition](/guides/the-exhibition/).

@@ -42,7 +42,7 @@ import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
     [Working in the VM →](/guides/working-in-the-vm/)
   </Card>
   <Card title="Exhibition — the locked runner" icon="star">
-    The north star: a verified work gets **locked into a frozen, reproducible,
+    A verified work gets **locked into a frozen, reproducible,
     long-running exhibition instance** a museum can switch on every morning
     without touching the research tooling.
 
@@ -52,10 +52,13 @@ import { Card, CardGrid, LinkCard, Aside } from '@astrojs/starlight/components';
 </div>
 
 <Aside type="tip" title="Where this actually stands">
-The working, documented system today is **parts 1 and 2 — autopsy + the rvmc
-research workbench**. Part 3, the automatic hand-off to the exhibition controller,
-is the direction, not a current feature. These docs describe what works now and
-flag what's planned.
+All three parts exist. **Autopsy and the rvmc research workbench** are the working,
+documented system. **The hand-off to the exhibition controller is built**: the workbench
+promotes a verified work into a checksum-signed bundle, the catalog bakes it into one
+self-contained image, and `evmctl-import` installs it on the gallery machine. It has been
+proven end to end against a real golden image. Moving the image to the gallery machine is
+a manual copy (scp or USB stick), not an automatic push. These docs describe what works now
+and flag what's planned.
 </Aside>
 
 ## The one thing to understand about cost

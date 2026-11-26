@@ -12,8 +12,11 @@ A project is **one artwork**. Everything derives from the untouched original bun
 moves through stages — **analysis → research workbench → (eventually) exhibition** — and its
 position is durable, so anyone can pick up where it was left.
 
-> Status today: **analysis + research workbench are the working system.** The automatic
-> lock-into-exhibition (evmctl) hand-off is planned, not built — see the [overview](/).
+> Status today: **analysis + research workbench are the working system, and the hand-off to the
+> exhibition controller (evmctl) is built** — promotion, baking and `evmctl-import`, proven end to end
+> against a real golden image. Carrying the baked image to the gallery machine is a manual copy. See
+> [The exhibition](/guides/the-exhibition/) and
+> [Archive, workbench, exhibition](/getting-started/archive-workbench-exhibition/).
 
 ## What the analysis guarantees
 
@@ -29,9 +32,11 @@ them to the AI, which *judges* what they mean for this work. Two rules matter fo
    scheme-matching that would drop a URL a work builds up over several steps); the AI reconstructs
    and judges. A report about your work is evidence about *your* work.
 
-Read [The autopsy](/guides/the-autopsy/) for what's in a report and how to read it.
+Read [The autopsy](/guides/the-autopsy/) for what's in a report and how to read it. For the terms used
+here and their established equivalents (condition checking, base environment, exhibition copy), see the
+[Glossary](/reference/glossary/).
 
-## The preflight checkpoint (step 1.5)
+## The preflight checkpoint (step 2.5)
 
 Between upload and the expensive analysis, a **preflight** pass inspects the bundle. If it looks
 like it bundles a runtime *installer* or a full runtime install tree alongside the art, it
@@ -44,11 +49,10 @@ not its runtime's vendor boilerplate.
 
 Once analyzed, you clone the era-correct machine(s) and boot the work:
 
-- A broad library of **golden images**. Working today: **Windows 98 SE, 2000, XP / Server 2003, 7,
-  8.1, 10 (22H2), 11** — each with an in-guest **agent** so the controller can drive the guest — plus
+- A broad library of **golden images**. Working today: **Windows 98 SE, 2000, XP, 7, 8.1, 10
+  (22H2), 11** — each with an in-guest **agent** so the controller can drive the guest — plus
   **Mac OS 9.2.2 (PowerPC)** with a MacPython agent, **Mac OS X 10.4 Tiger (PowerPC)**, and **Mac OS X
-  10.6 Snow Leopard (Intel)**. In progress: **Windows 98 SE** period networking (the agent runs; the
-  era NIC is being finalised).
+  10.6 Snow Leopard (Intel)**.
 - **Pick more than one** base to compare fidelity (e.g. XP vs. 2000).
 - **Network capture** to watch what the work actually reaches at runtime.
 - **Save-points** to freeze a known-good running state.

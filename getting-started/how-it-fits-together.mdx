@@ -36,7 +36,7 @@ what it hands to the next, and the vocabulary the rest of these docs are built o
     [Inside the workbench →](/guides/the-workbench/)
   </Card>
   <Card title="3. Exhibition — run" icon="star">
-    The north star. A proven work is **baked** into one standalone image and handed to a dedicated
+    A proven work is **baked** into one standalone image and handed to a dedicated
     gallery machine, which plays it behind a self-healing heartbeat watchdog. On any fault it
     reverts to the **ready-snapshot** in seconds — no boot, no AI, deterministically, forever.
 
@@ -47,10 +47,12 @@ what it hands to the next, and the vocabulary the rest of these docs are built o
 </CardGrid>
 
 <Aside type="tip" title="Where this actually stands">
-Stages **1 and 2 — autopsy and the workbench — are the working, documented system today.** Stage 3,
-the automatic hand-off to the exhibition runner, is the direction the whole method points at, not a
-finished feature. These docs describe what works now and flag what's planned. The underlying
-exhibition runner it grows out of is open source and battle-tested from a real exhibition.
+Stages **1 and 2 — autopsy and the workbench — are the working, documented system today.** The
+hand-off to stage 3 is built: promotion, the baking catalog and `evmctl-import` on the exhibition host
+have been proven end to end against a real golden image. Carrying the baked image to the gallery
+machine is a manual copy (scp or USB stick), not an automatic push. The exhibition runner itself is
+open source and battle-tested from a real exhibition. These docs describe what works now and flag
+what's planned.
 </Aside>
 
 ## The handoffs — what actually crosses each boundary
@@ -135,6 +137,10 @@ into a three-layer runtime model, then bake the innermost layer and never touch 
 The reason for the split is a finding from six months of real exhibition operation: **every error
 inside the encapsulated environment recovered automatically; every failure outside it needed a
 human.** So Layer 1 is baked and inviolable, and all the fragility is pushed out to Layers 2 and 3.
+
+See [Archive, workbench, exhibition](/getting-started/archive-workbench-exhibition/) for what each stage
+keeps permanently and what is a replaceable copy, and the [Glossary](/reference/glossary/) for every term
+in plain language.
 
 ## Where each piece lives
 

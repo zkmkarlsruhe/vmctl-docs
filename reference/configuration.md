@@ -34,9 +34,8 @@ The analyst runs with **no token/step caps** — your provider's budget is the l
 
 | Variable | Meaning |
 |----------|---------|
-| `AUTOPSY_STORAGE__BACKEND` | `local`, `drive` (an artwork drive), or `s3`. |
+| `AUTOPSY_STORAGE__BACKEND` | `local` (default) or `drive` (an artwork drive). Both are local disk. `s3` is accepted by the config but not implemented; selecting it fails with an error. |
 | `AUTOPSY_STORAGE__ROOT` | Root path for `local`/`drive` backends. |
-| *(S3 endpoint/bucket/keys)* | For the `s3` backend — per the autopsy README. |
 
 ### Jobs (`AUTOPSY_JOBSTORE__*`)
 
@@ -51,6 +50,7 @@ The analyst runs with **no token/step caps** — your provider's budget is the l
 |----------|---------|
 | `AUTOPSY_INVESTIGATE__MAX_SESSIONS` | Max analyst sessions per run (the loop retries on an incomplete picture). |
 | `AUTOPSY_INVESTIGATE__PROMPT` | Which analyst prompt to use. |
+| `AUTOPSY_IDENTITY_RESEARCH__ENABLED` | Default `true`: the analyst may look up identity clues (names, titles, an ISBN, a domain) in the Internet Archive, Wikidata and Open Library. `false` turns this off for every job. A single job can opt out with `autopsy analyze --offline-identity` or the `offline_identity` field of `POST /jobs`. |
 | `AUTOPSY_LOG_LEVEL` / `--log-level` | `error`/`warning`/`info`/`debug`. At `debug` the analyst emits its full tool transcript (every read-slice/grep/deep-read) — useful for dev. |
 
 ## CLI vs. service
@@ -61,6 +61,6 @@ non-interactive use) and a graceful cancel (SIGINT/SIGTERM → partial report). 
 
 ## Precedence
 
-Environment variables override defaults; per-project settings (in a hosted deployment) override the
-server defaults — notably the per-project **bring-your-own-AI** endpoint, which overrides
-`AUTOPSY_LLM__*` for that project's runs.
+Environment variables override defaults. In a hosted deployment the project's group
+**bring-your-own-AI** key replaces `AUTOPSY_LLM__API_KEY` for that run; base URL and model aliases
+are always the server's. See [AI configuration](/operations/ai-configuration/).

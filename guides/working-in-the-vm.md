@@ -10,11 +10,10 @@ improving.
 ## Golden images
 
 The catalog ships era-correct base images, cloned per project so your work runs on the machine of
-its time. Working today, each with a working **guest agent** (an in-VM helper): **Windows 2000, XP /
-Server 2003, 7, 8.1, 10 (22H2)**, plus **Mac OS 9.2.2 (PowerPC)** with a MacPython agent over
-emulated networking. In progress: **Windows 11** (and the Windows 10/11 agent transport), **Windows
-98 SE** (the agent runs; period networking is being finalised), and **Mac OS X Tiger (10.4)** — so
-don't rely on 98 SE or 11 shipping a fully working guest agent yet.
+its time. Working today, each with a working **guest agent** (an in-VM helper): **Windows 98 SE,
+2000, XP, 7, 8.1, 10 (22H2), 11**, plus **Mac OS 9.2.2 (PowerPC)** with a MacPython agent over
+emulated networking, **Mac OS X 10.4 Tiger (PowerPC)** and **Mac OS X 10.6 Snow Leopard (Intel)**.
+The current list is in [Goldens & guest agents](/reference/goldens-and-guest-agents/).
 
 The guest agent is what lets the controller act inside the guest: run commands, read/write files,
 send keys, take screenshots, read the event log. If a golden can't carry a guest agent for its OS,
@@ -58,7 +57,7 @@ You supply the agent's LLM — [Bring your own AI](/guides/bring-your-own-ai/).
 
 ## Toward exhibition
 
-When a work runs verifiably and you've captured a good save-point, it's ready in principle to be
-locked into a long-running **exhibition** instance (evmctl). That automatic hand-off isn't built yet;
-today you have a reproducible, documented, running research VM — which is the substance the
-exhibition stage will freeze.
+When a work runs verifiably and you've captured a good save-point, promote it: the workbench writes a
+checksum-signed exhibition bundle to the drive, which the exhibition controller (evmctl) bakes into one
+image and imports on the gallery machine. Carrying that image to the gallery machine is a manual copy.
+See [The exhibition](/guides/the-exhibition/).

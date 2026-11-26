@@ -82,6 +82,8 @@ contact URLs, the voice inside the work. The pass *extracts* the words; you read
 
 ## Where to go next
 
+- New to the vocabulary? → [Glossary](/reference/glossary/) — every term in plain language
+- What is kept, what is a copy? → [Archive, workbench, exhibition](/getting-started/archive-workbench-exhibition/)
 - Curious what the analysis actually does? → [The autopsy](/guides/the-autopsy/)
 - Ready to think about the AI key? → [Bring your own AI](/guides/bring-your-own-ai/)
 - Want to run the whole thing yourself instead? → [Self-host quickstart](/getting-started/quickstart-self-host/)

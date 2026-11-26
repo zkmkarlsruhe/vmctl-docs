@@ -352,8 +352,7 @@ I group the target operating systems by how far I have got with each.
 
 | Status | Operating systems |
 |---|---|
-| **Works today** — built, agent-verified | Windows 98 SE · Windows 2000 · Windows XP / Server 2003 · Windows 7 · Windows 8.1 · Windows 10 (22H2) · Windows 11 — each with a working in-guest agent · Mac OS 9.2.2 (PowerPC), with an in-guest MacPython agent · Mac OS X 10.4 Tiger (PowerPC) · Mac OS X 10.6 Snow Leopard (Intel) |
-| **In progress** — stabilising | Windows 98 SE period networking (the agent runs; the era NIC is being finalised) |
+| **Works today** — built, agent-verified | Windows 98 SE · Windows 2000 · Windows XP · Windows 7 · Windows 8.1 · Windows 10 (22H2) · Windows 11 — each with a working in-guest agent · Mac OS 9.2.2 (PowerPC), with an in-guest MacPython agent · Mac OS X 10.4 Tiger (PowerPC) · Mac OS X 10.6 Snow Leopard (Intel) |
 | **Maybe later** — researched, on the roadmap | Windows ME · classic Mac OS 8 / 7.6 and 68k Macintosh (OldWorld emulation) |
 
 Modern Linux does not need a sealed base image — it runs directly on the host — so the golden bases
@@ -486,7 +485,7 @@ direct-upload data routes; per-project network capture and the per-project web-a
 feeding both the chat assistant and the code editor; the per-project provisioning, three-tier
 access control, and project-scoped API tokens; the programmable web API; a worked example
 conservation plugin; and verified master images across a broad range of legacy Windows — Windows
-98 SE, 2000, XP / Server 2003, 7, 8.1, 10 and 11, each with its in-guest agent — plus Mac OS 9.2.2
+98 SE, 2000, XP, 7, 8.1, 10 and 11, each with its in-guest agent — plus Mac OS 9.2.2
 and Mac OS X 10.4 Tiger on emulated PowerPC and Mac OS X 10.6 Snow Leopard on Intel (build evidence
 kept in the project repository; modern Linux needs no base image, running directly on the host). The shared control plane — the gateway, the single sign-on, the model
 gateway, the chat interface and the per-project provisioner — runs on the prototype installation,

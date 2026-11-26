@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Build the vmctl whitepaper: render the architecture figure, then the PDF.
 #
-#   ./build.sh          figure + PDF -> docs/whitepaper/ and the vmctl-web site asset
+#   ./build.sh          figure + PDF -> vmctl-docs/whitepaper/ and the vmctl-web site asset
 #   ./build.sh --no-fig skip the figure render (PDF only)
 #
-# ONE source of truth: docs/whitepaper/whitepaper.md lives here, at the superproject
+# ONE source of truth: vmctl-docs/whitepaper/whitepaper.md lives here, at the superproject
 # level, because the paper describes the whole vmctl system (autopsy + rvmc + evmctl +
 # the shared core), not one submodule. This script writes whitepaper.pdf here and syncs
 # the single build artifact into the sibling vmctl-web repo's docker build context
@@ -21,7 +21,7 @@
 # #bibliography() call; add/verify sources in references.bib (url + urldate = recorded date).
 set -euo pipefail
 
-cd "$(dirname "$0")"                 # docs/whitepaper/
+cd "$(dirname "$0")"                 # vmctl-docs/whitepaper/
 DIA=diagrams
 VMCTL_WEB=../../vmctl-web            # sibling submodule — the live site's docker build context
 
@@ -50,7 +50,7 @@ uv run --with typst python3 -c "import typst; typst.compile('whitepaper.typ', 'w
 rm -f whitepaper.typ
 
 PAGES=$(pdfinfo whitepaper.pdf 2>/dev/null | awk '/Pages/{print $2}')
-echo "    whitepaper.pdf  (${PAGES:-?} pages)  ->  docs/whitepaper/"
+echo "    whitepaper.pdf  (${PAGES:-?} pages)  ->  vmctl-docs/whitepaper/"
 
 # Sync the one build artifact into the live site (sibling vmctl-web repo): shared/ is
 # the docker build context; the site build (site-src/build.py) copies it to research/.

@@ -7,8 +7,7 @@ no cloud. You bring a Linux box with virtualization and your own AI key.
 
 > This is a quickstart map, not a line-by-line installer. Exact commands live in each published
 > repo's README on [github.com/zkmkarlsruhe](https://github.com/zkmkarlsruhe) and in
-> [Install & deploy](/operations/install-and-deploy/). rvmc (§1) is roadmap — not yet published;
-> its command names below are illustrative and tracked on [vmctl.org](https://vmctl.org).
+> [Install & deploy](/operations/install-and-deploy/).
 
 ## What you need
 
@@ -23,22 +22,26 @@ See [Dependencies](/operations/dependencies/) for the full tiered picture.
 
 ## 1. The research workbench (rvmc), single-user
 
-> **Roadmap — not yet published.** rvmc's first end-to-end revival against a real work has not been
-> proven yet, so its code is not in the public release. This section describes the intended
-> single-user setup; follow its progress on vmctl.org. **Want something you can run today? Skip to
-> [§2 — the autopsy service](#2-the-autopsy-service).**
-
-rvmc runs as one process. For solo self-hosting, use **local auth mode** — a single owner, no
-Authentik, no OIDC, no auth database:
+rvmc runs as one process — no database, no message broker; the one hard dependency is
+libvirt/qemu-KVM. For solo self-hosting, use **local auth mode** — a single owner, no Authentik,
+no OIDC, no auth database:
 
 ```bash
-RVMC_AUTH_MODE=local rvmc serve
+# get the workbench with its shared lib (vmctl-core) as a sibling submodule
+git clone --recurse-submodules https://github.com/zkmkarlsruhe/vmctl
+cd vmctl/research-vm-controller
+
+# deps: libvirt + qemu/KVM on the host, plus Poetry and Node 20+
+poetry install                      # installs vmctl-core (../vmctl-core path dep) + the controller
+( cd web && npm ci && npm run build )   # builds the SPA into rvmc/static/ (served by the API)
+
+# run in single-user mode: every request is the local owner, no Authentik, no login
+RVMC_AUTH_MODE=local poetry run rvmc serve     # http://127.0.0.1:8000
 ```
 
 That's the keystone that makes rvmc fork-and-run. The default mode is `forward` (hardened
 multi-tenant behind a reverse proxy) — see [Auth modes](/operations/auth-modes/). Point it at
-your golden-image storage and your libvirt. rvmc's code and its specifics are tracked on
-[vmctl.org](https://vmctl.org) until its first end-to-end revival is proven.
+your golden-image storage and your libvirt.
 
 ## 2. The autopsy service
 
@@ -49,8 +52,11 @@ and bring the stack up (it provisions Postgres + the API + a runner for you):
 git clone --recurse-submodules https://github.com/zkmkarlsruhe/vmctl.git
 cd vmctl/artwork-autopsy
 cp .env.example .env          # works as-is: default runs deterministic-only (no AI key needed)
+./docker/vendor-core.sh       # copy the sibling vmctl-core into the build context (the image needs it)
 docker compose up -d --build  # db (Postgres) + api + runner on http://localhost:8099
 ```
+
+`make up` runs both steps in one go (in the foreground, without `-d`).
 
 **AI is optional.** The default `.env` uses the sentinel key `sk-nokey` and produces a complete
 deterministic report (formats, run-graph, entry point, dead-endpoint flags) — no LLM calls. To add

@@ -18,7 +18,7 @@ intake → static core (deterministic) → preflight → orient → scope collap
   unpacked members), with `domain/` pure logic sequencing them: unpack, format-ID, hash, entry-point
   resolution, binary/import parsing, and the network-indicator sweep. No framework, no LLM. This
   layer *extracts* and never *decides* (no validation, no set-fitting, no starvation).
-- **Preflight (step 1.5)** — `domain/preflight.py`: detects a possible bundled runtime installer and
+- **Preflight (step 2.5)** — `domain/preflight.py`: detects a possible bundled runtime installer and
   asks the researcher (never rejects). On the async path this is a two-phase pause: the pipeline
   returns early at an `awaiting-confirmation` status, and a confirm resumes it over the already-
   unpacked workspace.
@@ -50,7 +50,8 @@ degraded.
 
 **Jobs.** Analysis runs as jobs on a **PostgreSQL** store (`SELECT … FOR UPDATE SKIP LOCKED` claim
 loop). A dumb runner supervises one child process per job (`autopsy run-job`), heart-beats, enforces
-a timeout, and reconciles the exit. Statuses: `queued → running → done | done-partial | failed`, plus
+an optional hard timeout (`AUTOPSY_BUDGETS__MAX_JOB_RUNTIME_S`, off by default), and reconciles the
+exit. Statuses: `queued → running → done | done-partial | failed`, plus
 `awaiting-confirmation` (the preflight pause) and `staging` (drive-path bundle staging).
 
 ## rvmc (research-vm-controller)
@@ -59,8 +60,8 @@ The workbench: clone era-correct VMs, drive the guest, capture the network, save
 
 - **Controller** — libvirt/KVM lifecycle: clone a golden into a project, boot/power, snapshot.
 - **Golden catalog** — the era-correct base images; each ships a **guest agent**.
-- **Guest agent** — a per-OS in-VM helper (Windows 2000 … 10 and Mac OS 9.2.2 today; 11, 98 SE and
-  Mac OS X Tiger in progress) exposing run-command, file I/O, keys, screenshots, event log — the
+- **Guest agent** — a per-OS in-VM helper (see [Goldens & guest agents](/reference/goldens-and-guest-agents/)
+  for the current list) exposing run-command, file I/O, keys, screenshots, event log — the
   controller's hands inside the guest.
 - **Drive lifecycle** — one project = one artwork; a durable drive carries the stage
   (analysis → workbench → …) and the deliverables, independent of the services.
@@ -132,7 +133,7 @@ rvmc dispatches an autopsy job for a project's artwork (`POST /jobs/drive`), pol
 the preflight pause), and reads the deliverables off the shared drive. The report's suggested base VM
 pre-fills the golden picker. The hand-off onward to the exhibition controller (evmc) is a promotion
 **bundle** — golden/baked image + boot config (snapshot name + plugins) + the conservation plugin +
-provenance, checksum-signed — which `evmctl import` unpacks on the field host; the live `ready`
+provenance, checksum-signed — which `evmctl-import` unpacks on the field host; the live `ready`
 snapshot is stamped there per the rule above, then evmc plays it.
 
 ## Contributor entry points

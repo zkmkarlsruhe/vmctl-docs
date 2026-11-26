@@ -30,7 +30,7 @@ That's the whole floor for booting era-correct machines.
 - The autopsy service analyzes bundles as **jobs**, and its job runner uses a **PostgreSQL-backed
   queue** (a `SELECT … FOR UPDATE SKIP LOCKED` claim loop — no Redis/broker needed).
 - So enabling autopsy adds **PostgreSQL** to the requirements.
-- Storage for artifacts is pluggable (local filesystem, an artwork drive, or S3-compatible).
+- Storage for artifacts is pluggable: local filesystem or an artwork drive. An S3 backend is not implemented.
 
 ## + Multi-tenant server — the full edge
 

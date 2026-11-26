@@ -230,11 +230,11 @@ Whatever the format, an artifact with *no* matching decompiler still gets a gene
 pass — strings, endpoints, a toolchain fingerprint, referenced files — so nothing drops to a bare
 "needs tool X" note.
 
-## Preflight (step 1.5)
+## Preflight (step 2.5)
 
 Before the expensive analysis, preflight checks whether the *whole upload* bundles a runtime installer
 or install tree alongside the art and, if so, **asks you** rather than analyzing the runtime by
-mistake. It never rejects. See [Bring your artwork](/guides/bring-your-artwork/#step-15--preflight-the-checkpoint).
+mistake. It never rejects. See [Bring your artwork](/guides/bring-your-artwork/#step-25--preflight-the-checkpoint).
 
 ## Human in the loop
 
@@ -295,10 +295,10 @@ hood, the analysis does not treat "the model" as one thing. It reasons in **capa
 capability routes to a **tier** you configure (one config line per tier), so you spend big-model
 tokens only where they earn it:
 
-- **explore** — the analyst's tool loop, the long agentic pass that navigates the evidence. Wants a
-  strong tool-calling model.
+- **investigate** (tier `agent`, `AUTOPSY_LLM__ALIAS_AGENT`) — the analyst's tool loop, the long
+  agentic pass that navigates the evidence. Wants a strong tool-calling model.
 - **finalize** — the one-shot synthesis of the final verdict from gathered evidence, no tools. Wants
-  a big thinking model, dialled independently from explore.
+  a big thinking model, dialled independently from investigate.
 - **navigate / classify** — the many small, cheap graph and per-file labelling calls. A fast, cheap
   model is the right choice here.
 - **reflect** — the narration and synthesis that turn the map into prose.

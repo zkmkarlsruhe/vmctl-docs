@@ -27,7 +27,7 @@ That was all baked in when the work was promoted.
 On the exhibition host, one command imports it:
 
 ```
-evmctl import <artwork.zip>
+evmctl-import <artwork.zip>
 ```
 
 The importer unpacks the zip and **re-hashes every file against its manifest** — a tampered or
@@ -43,18 +43,21 @@ When the controller starts, it doesn't just boot the disk and hope. It runs a fi
 
 1. **Revert to the ready snapshot.** The controller always starts the work from its known-good
    baseline, never from whatever state the disk happened to be left in.
-2. **Prove it came up.** It polls the machine's guest agent until the guest actually responds —
+2. **Boot it if needed.** A revert restores the state the snapshot captured. The ready snapshot the
+   importer creates is taken of the **shut-off** machine, so after the revert the machine is off and
+   the controller boots it. Every start and every recovery is then a cold boot from the pristine disk.
+3. **Prove it came up.** It polls the machine's guest agent until the guest actually responds —
    proof the work booted, not just that the machine powered on. If the guest never answers, that's
    surfaced loudly and the watchdog (below) takes over; the controller doesn't declare a silent
    machine healthy.
-3. **Stamp the ready-snapshot.** The baseline the controller reverts to is a **live snapshot —
-   memory and disk together**, taken of the running, proven work. This is the key move: reverting to
-   it **resumes** the machine from that instant rather than cold-booting it.
 
-That distinction is what makes unattended recovery viable. A cold boot of an old guest — POST,
-operating system, the artwork's own startup, waiting for it to settle — can run into minutes, all of
-it visible on the gallery wall. Resuming from a live memory-and-disk snapshot drops the machine back
-onto the proven frame in **a few seconds**. Recovery is a resume, not a reboot.
+A cold boot of an old guest — POST, operating system, the artwork's own startup, waiting for it to
+settle — can run into minutes, all of it visible on the gallery wall. An operator can shorten that:
+the controller's snapshot endpoint (`/api/v1/snapshot/create`) re-takes the ready snapshot of the
+**running**, proven work. A snapshot taken of a running machine comes back running, so a revert to it
+resumes the work from that instant instead of booting it. Replacing the ready snapshot never leaves
+the machine without one: the new snapshot is taken under a staging name first, and the old one is
+retired only after that succeeded.
 
 ## The heartbeat watchdog and auto-revert
 
@@ -69,12 +72,12 @@ controller watches two things at once, several times a second:
   timeout (a matter of seconds, not minutes), that counts as a failure.
 
 Either condition triggers the same automatic response: **revert to the ready snapshot.** The
-watchdog resumes the proven machine from its live baseline, waits for the guest to prove it's
+watchdog reverts the machine to that baseline (booting it when the snapshot was taken shut off), waits for the guest to prove it's
 responsive again, and re-arms itself. **No technician is involved.** The exhibit heals itself and
 keeps running.
 
 A short back-off window after each recovery stops the watchdog from firing again while the machine
-is still coming back up, so a slow resume can't stack a second revert on top of the first. And when a
+is still coming back up, so a slow boot or resume can't stack a second revert on top of the first. And when a
 recovery restart doesn't reach a responsive guest, the watchdog does **not** pretend the exhibit is
 healthy — it leaves the clock running and retries, rather than re-arming over a machine that's still
 hung.
@@ -113,8 +116,8 @@ for the length of a show. Old software wedges. Guests crash. A work that phones 
 over a slow response. None of that can mean a black screen that waits for a technician who may not be
 in the building.
 
-The exhibition player answers that with **unattended reliability**: one proven machine, a live
-baseline it can resume in seconds, and a watchdog that reverts to that baseline the moment the work
+The exhibition player answers that with **unattended reliability**: one proven machine, a known-good
+baseline it always returns to, and a watchdog that reverts to that baseline the moment the work
 stops proving it's alive. The failure mode isn't "the exhibit is down until someone fixes it" — it's
 "the exhibit blinked and healed itself." That's the difference between a research VM and a piece a
 museum can actually run.

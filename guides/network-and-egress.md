@@ -172,7 +172,8 @@ explicitly:
 **Automatic, once a work is running:**
 
 - The isolated per-work network and its gateway.
-- Pointing the guest's proxy at the gateway (when the work honours a proxy).
+- Capturing the guest's web traffic on the host through transparent doors; the guest only
+  receives the project's CA certificate.
 - The transparent intercept for raw-socket works, and the host firewall rules it
   needs.
 - DNS redirection of the work's known dead hostnames to the gateway, read from the

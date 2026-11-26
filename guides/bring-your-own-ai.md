@@ -67,14 +67,20 @@ The analyst does real multi-step reasoning over code and binaries, so it rewards
 ## Privacy & cost
 
 - **Your artwork goes only where the key points** — your endpoint (self-host) or the operator's LiteLLM
-  gateway (hosted). Self-host a local model and nothing leaves your machine.
+  gateway (hosted). A local model keeps the artwork's code and files on your machine.
+- **Identity research is on by default.** While the analyst runs, it may send identity clues it
+  found in the work — names, titles, an ISBN, a domain — to public catalogues: the Internet Archive,
+  Wikidata and Open Library. This happens even with a local model. Turn it off for every job with
+  `AUTOPSY_IDENTITY_RESEARCH__ENABLED=false`, or for one job with `autopsy analyze --offline-identity`
+  (or `offline_identity` on `POST /jobs`). Without an AI analyst, no lookups run.
 - **Keys are never logged** — the system records only *present / absent / sentinel*.
 - **Your budget, your limit.** Hosted: your group's LiteLLM budget. Self-host: your provider's budget.
 
 ## FAQ
 
-**Do I need a key just to read a report?** No — generating a report needs the AI; reading an existing
-one doesn't.
+**Do I need a key just to read a report?** No. You don't even need one to generate a report: without
+a model the deterministic report (formats, run-graph, entry point, dead-endpoint flags) is complete.
+The key adds the AI analyst and its interpretation on top.
 
 **Roughly what does it cost?** A small single-file work is a few euros of tokens; a large multi-file
 work more. A local model makes it free (minus electricity).

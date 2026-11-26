@@ -23,7 +23,6 @@ export default defineConfig({
           href: 'https://github.com/zkmkarlsruhe',
         },
       ],
-      lastUpdated: true,
       customCss: ['./src/styles/theme.css'],
       sidebar: [
         {
@@ -41,6 +40,7 @@ export default defineConfig({
             { label: 'For artists & historians', slug: 'getting-started/for-artists-and-historians' },
             { label: 'For conservators', slug: 'getting-started/for-conservators' },
             { label: 'How it fits together', slug: 'getting-started/how-it-fits-together' },
+            { label: 'Archive, workbench, exhibition', slug: 'getting-started/archive-workbench-exhibition' },
             { label: 'Self-host quickstart', slug: 'getting-started/quickstart-self-host' },
           ],
         },
@@ -80,6 +80,9 @@ export default defineConfig({
             { label: 'Configuration', slug: 'reference/configuration' },
             { label: 'Autopsy modules', slug: 'reference/autopsy-modules' },
             { label: 'Goldens & guest agents', slug: 'reference/goldens-and-guest-agents' },
+            { label: 'Glossary', slug: 'reference/glossary' },
+            { label: 'Longevity & exit', slug: 'reference/longevity-and-exit' },
+            { label: 'Licensing & sharing', slug: 'reference/licensing' },
           ],
         },
         {

@@ -24,20 +24,21 @@ bytes to a piece running on a gallery wall:
    Controller. It clones era-correct virtual machines (Windows 98 … 11, classic Mac OS),
    boots the artwork inside one, captures its network traffic, and lets you fix, verify,
    and save the running state.
-3. **Exhibition** (*the locked runner — the north star*) — [**evmctl**](https://github.com/zkmkarlsruhe/exhibition-vm-controller), the Exhibition VM
-   Controller. The eventual goal is that a work analyzed and verified in the research
+3. **Exhibition** (*the locked runner*) — [**evmctl**](https://github.com/zkmkarlsruhe/exhibition-vm-controller), the Exhibition VM
+   Controller. A work analyzed and verified in the research
    workbench gets **locked into evmctl**: a frozen, reproducible, long-running exhibition
    instance a museum can switch on every morning without touching the research tooling.
    rvmc is in fact built *on top of* evmctl's foundation.
 
-The lifecycle, as a north star: **bring your artwork → autopsy → rebuild & verify in the
+The lifecycle: **bring your artwork → autopsy → rebuild & verify in the
 research workbench → lock it into evmctl for exhibition.**
 
 > **Where this actually stands (built in steps).** Today the working, documented system is
 > **parts 1 and 2 — autopsy + the rvmc research workbench.** Autopsy is in good shape; rvmc
 > already ships a broad library of era-correct golden images and is being refined on the
-> *agentic* side (the analyst/agent that drives a VM). **Part 3, the automatic hand-off to
-> evmctl, is not built yet** — it's the direction, not a current feature. These docs describe
+> *agentic* side (the analyst/agent that drives a VM). **The hand-off to evmctl is built**:
+> promotion, the baking catalog and `evmctl-import`, proven end to end against a real golden
+> image; carrying the baked image to the gallery machine is a manual copy. These docs describe
 > what works now and flag what's planned.
 
 ---
@@ -46,7 +47,7 @@ research workbench → lock it into evmctl for exhibition.**
 
 For the full technical picture of the whole system — the conservation problem, the architecture,
 the agentic analysis, and what's built versus planned — read
-**[the vmctl whitepaper](whitepaper/whitepaper.md)** (rendered: [PDF](whitepaper/whitepaper.pdf)).
+**[the vmctl whitepaper](whitepaper/whitepaper.md)** (rendered: [PDF](https://research.vmctl.org/whitepaper.pdf)).
 
 ## Read this first
 
@@ -56,11 +57,16 @@ the agentic analysis, and what's built versus planned — read
   AI key**. See [Bring your own AI](guides/bring-your-own-ai.md).
 - **A conservator or researcher?** → [Getting started for conservators](getting-started/for-conservators.md).
 - **Want to run it yourself?** → [Self-host quickstart](getting-started/quickstart-self-host.md).
+- [How it fits together](getting-started/how-it-fits-together.mdx) — the whole toolkit on one page: the three stages and what they pass between.
+- [Archive, workbench, exhibition](getting-started/archive-workbench-exhibition.md) — what is kept permanently and what is a replaceable exhibition copy.
 
 ## Guides
 
 - [Bring your artwork](guides/bring-your-artwork.md) — the full lifecycle, step by step.
 - [The autopsy](guides/the-autopsy.md) — what the analysis does and how to read the report.
+- [The workbench](guides/the-workbench.md) — the research VM controller in use.
+- [Network & egress](guides/network-and-egress.md) — what a guest may reach, and how it is captured.
+- [The exhibition](guides/the-exhibition.md) — promoting a verified work to the exhibition controller.
 - [Bring your own AI](guides/bring-your-own-ai.md) — why, how, which providers, and the security model.
 - [Working in the VM](guides/working-in-the-vm.md) — save-points, network capture, exhibition staging.
 
@@ -81,6 +87,11 @@ the agentic analysis, and what's built versus planned — read
 ## Reference
 
 - [Configuration](reference/configuration.md) — every environment variable.
+- [Autopsy modules](reference/autopsy-modules.md) — the analysis package, module by module.
+- [Goldens & guest agents](reference/goldens-and-guest-agents.md) — the base-image catalog and the per-OS agents.
+- [Glossary](reference/glossary.md) — the vocabulary in plain language, with established equivalents.
+- [Longevity & exit](reference/longevity-and-exit.md) — swappable parts, leaving the tool, emulator pinning.
+- [Licensing & sharing](reference/licensing.md) — what is shared publicly and what is not.
 
 ---
 

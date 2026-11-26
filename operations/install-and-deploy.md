@@ -55,5 +55,5 @@ The CI web job runs those three; `npm run lint` / `npm run format` are the local
 ## Deliverables & durability
 
 Autopsy writes its deliverables (manifest, runbook, suggestions, KB docs) to the project's storage
-(local dir, artwork drive, or S3). The **disk record is the source of truth** — a job's artifacts
+(a local directory or an artwork drive; both are local disk, an S3 backend is not implemented). The **disk record is the source of truth** — a job's artifacts
 survive a restart of either service, and old reports remain readable independently of the tooling.

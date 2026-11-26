@@ -101,7 +101,7 @@ here; every module degrades to a deterministic fallback if the model or a side-c
   real workspace paths.
 - **`graph_nav`** — the graph accessors, citation matching, and entry-point scoring the analyst uses
   as its graph tools (the retired standalone "identify" stage, now folded into the analyst session).
-- **`tiers`** — the only place capability names (explore / finalize / navigate / classify / reflect /
+- **`tiers`** — the only place capability names (investigate / finalize / navigate / classify / reflect /
   vision / code) map to model tiers. A model swap is one config line; a re-tiering is one edit here.
 - **`pydanticai`** / **`judge`** — the framework adapter, and the standalone grounded-judgment
   primitive (`judge()` / `ajudge()`) any step can call when it has extracted evidence but must not
@@ -142,7 +142,9 @@ here; the analyst *calls* these as tools.
 - **`unity`** — Unity builds: version, scripting backend (Mono vs IL2CPP), platform, with the managed
   assembly routed onward.
 - **`hypercard`** — a pure-Python walk of the stack binary recovering its HyperTalk scripts.
+- **`hyperstudio`** — a pure-Python walk of HyperStudio stacks: cards, buttons, file references and action text.
 - **`ghidra`** — native PE/ELF/Mach-O decompile via the pyghidra-mcp side-car.
+- **`amiga`** — AmigaDOS m68k HUNK executables, wrapped as an m68k ELF and decompiled on the same pyghidra-mcp side-car.
 - **`source_code`** / **`codesem/`** — imperative source members through a query-first tree-sitter
   code-semantics layer (one engine, per-language `.scm` queries, structural predicates only — no regex
   fallback): dispatchers, exec sinks, remote-include risk, version ceilings.
@@ -206,7 +208,7 @@ that stays standing even when the AI layer is degraded.
   never a hardcoded name), `anchors.py` (the artwork anchors kept through the opaque collapse), and
   `portrait.py` (the deterministic **bundle portrait** the orient judge reads, and the
   `BundleVerdict` it returns).
-- **`preflight`** — step 1.5: detects a bundled runtime installer alongside the art and asks the
+- **`preflight`** — step 2.5: detects a bundled runtime installer alongside the art and asks the
   researcher (a two-phase pause on the async path); never rejects.
 - **`context`** — seeds the conservator's intake (Variable-Media intent) as human-authority findings,
   a strong prior that a contradicting deterministic fact still overrides.

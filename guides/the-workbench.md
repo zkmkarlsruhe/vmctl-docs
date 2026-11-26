@@ -85,9 +85,10 @@ wire:
 - **Network capture.** Start a capture, run the work, and inspect the requests it actually makes.
   This confirms or corrects the autopsy's static network findings with live behaviour — a dead host
   seen here is a concrete restoration target.
-- **The wayback-cache proxy.** For a work that expects a server that no longer exists, the guest's
-  proxy is pointed at an archive so the work is revived against archived responses instead of the
-  live (dead) internet. This is the runtime companion to the analysis-time wayback lookups (see
+- **The wayback-cache proxy.** For a work that expects a server that no longer exists, the host
+  captures the web traffic of the project's gateway through transparent doors and answers it from an
+  archive, so the work is revived against archived responses instead of the live (dead) internet.
+  Nothing in the guest is reconfigured; the guest only receives the project's CA certificate. This is the runtime companion to the analysis-time wayback lookups (see
   [The autopsy](/guides/the-autopsy/#from-endpoint-gone-to-a-revival-contract--wayback-mcp)).
 
 ## Prove it runs — the gate
@@ -147,10 +148,10 @@ golden base (resolved later by hash), the `ready` snapshot reference, provenance
 commit. Thin by default (the importer rebases onto its own copy of the golden); optionally fat
 (ships the golden too) for an institution that doesn't already hold it.
 
-That bundle is the substance the exhibition stage locks into a long-running gallery instance. As the
-project notes elsewhere, the fully automatic hand-off is the direction rather than a finished
-feature — today you produce a reproducible, documented, *proven* research build and a bundle ready
-to be imported.
+That bundle is the substance the exhibition stage locks into a long-running gallery instance. The
+exhibition catalog bakes it into one self-contained zip, and `evmctl-import` installs that zip on the
+gallery machine; this path has been proven end to end against a real golden image. Carrying the zip to
+the gallery machine is a manual copy (scp or USB stick). See [The exhibition](/guides/the-exhibition/).
 
 ## Driving it by hand or by agent
 
