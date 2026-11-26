@@ -44,7 +44,7 @@ absolute at start.
 | `RVMC_PROXY_SECRET` | empty | Shared secret the trusted reverse proxy sends in `X-RVMC-Proxy`. In `forward` mode, identity headers are trusted only when it matches; empty means every forward-auth request is `401`. |
 | `RVMC_ADMIN_GROUPS` | `["rvmc-admin"]` | Groups that make a user a global admin. |
 | `RVMC_OWNER_GROUPS` | `["rvmc-owner"]` | Groups that make a user the owner (all projects, all operations). |
-| `RVMC_GUEST_NETWORK_CIDRS` | `["192.168.122.0/24"]` | Guest networks whose requests may reach a plugin's backend request handler under `/plugins/…` without authentication. |
+| `RVMC_GUEST_NETWORK_CIDRS` | `["192.168.122.0/24"]` | Guest networks whose requests may reach a plugin's backend request handler under `/plugins/…` without authentication. Takes a JSON array or a comma-separated list, e.g. `10.0.0.0/8,192.168.122.0/24`. |
 | `RVMC_MCP_TOKEN` | `changeme-mcp-token` | Shared token for the MCP endpoints (`X-RVMC-MCP-Token`). While it has the default value, no MCP endpoint is mounted. |
 | `RVMC_AUTHENTIK_URL` | empty | Base URL of the Authentik admin API (project provisioning, group lookups). |
 | `RVMC_AUTHENTIK_HOST` | empty | `Host:` header for that API. |
