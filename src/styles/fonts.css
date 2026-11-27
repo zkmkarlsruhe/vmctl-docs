@@ -1,0 +1,23 @@
+/* ZKM house typeface (Serendipity). The .woff files are licensed and not part of the public
+   repository; astro.config.mjs loads this file only when they are present, otherwise the
+   --sl-font stack in theme.css falls back to system fonts. */
+@font-face {
+  font-family: 'ZKMSerendipity';
+  src: url('../fonts/ZKMSerendipity-Regular.woff') format('woff');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'ZKMSerendipity';
+  src: url('../fonts/ZKMSerendipity-RegularItalic.woff') format('woff');
+  font-weight: 400; font-style: italic; font-display: swap;
+}
+@font-face {
+  font-family: 'ZKMSerendipity';
+  src: url('../fonts/ZKMSerendipity-Medium.woff') format('woff');
+  font-weight: 500 700; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'ZKMSerendipity';
+  src: url('../fonts/ZKMSerendipity-MediumItalic.woff') format('woff');
+  font-weight: 500 700; font-style: italic; font-display: swap;
+}

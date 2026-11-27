@@ -1,29 +1,8 @@
 /* docs.vmctl.org — ZKM corporate design over the Rapide theme
-   (starlight-theme-rapide): Serendipity typeface (vendored, self-hosted) +
+   (starlight-theme-rapide): Serendipity typeface (self-hosted, optional: see fonts.css) +
    ink-on-paper grays matching the family sites, plus the family's
    per-subdomain accent: hub blue, autopsy teal, research indigo, exhibition
    green, docs amber. */
-@font-face {
-  font-family: 'ZKMSerendipity';
-  src: url('../fonts/ZKMSerendipity-Regular.woff') format('woff');
-  font-weight: 400; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'ZKMSerendipity';
-  src: url('../fonts/ZKMSerendipity-RegularItalic.woff') format('woff');
-  font-weight: 400; font-style: italic; font-display: swap;
-}
-@font-face {
-  font-family: 'ZKMSerendipity';
-  src: url('../fonts/ZKMSerendipity-Medium.woff') format('woff');
-  font-weight: 500 700; font-style: normal; font-display: swap;
-}
-@font-face {
-  font-family: 'ZKMSerendipity';
-  src: url('../fonts/ZKMSerendipity-MediumItalic.woff') format('woff');
-  font-weight: 500 700; font-style: italic; font-display: swap;
-}
-
 :root {
   --sl-font: 'ZKMSerendipity', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   --sl-color-accent-low: #2a2210;

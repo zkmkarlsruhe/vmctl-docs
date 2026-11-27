@@ -145,3 +145,9 @@ bytes rather than lucky fixtures; formats we reverse-engineer are written down s
 re-derived by someone who does not trust us. Generated code still carries generated blind spots —
 so anything these tools assert about an artwork is a starting point for a conservator, never a
 verdict.
+
+## ZKM house font
+
+The ZKM house typeface (Serendipity, `src/fonts/*.woff`) is licensed and not part of the public
+repository. `astro.config.mjs` loads `src/styles/fonts.css` only when the font files are present;
+without them the site falls back to a system font stack.

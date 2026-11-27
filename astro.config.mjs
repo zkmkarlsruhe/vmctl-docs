@@ -2,6 +2,10 @@
 import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import starlightThemeRapide from 'starlight-theme-rapide';
+import { existsSync } from 'node:fs';
+
+// The ZKM house font is licensed and not in the public repository: load it only when present.
+const houseFont = existsSync(new URL('./src/fonts/ZKMSerendipity-Regular.woff', import.meta.url));
 
 // docs.vmctl.org — a static Starlight site. No runtime, no external CDNs/web fonts —
 // all assets bundled locally, honoring the family self-hosted rule.
@@ -23,7 +27,7 @@ export default defineConfig({
           href: 'https://github.com/zkmkarlsruhe',
         },
       ],
-      customCss: ['./src/styles/theme.css'],
+      customCss: [...(houseFont ? ['./src/styles/fonts.css'] : []), './src/styles/theme.css'],
       sidebar: [
         {
           label: 'The vmctl family',

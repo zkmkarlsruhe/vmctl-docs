@@ -20,6 +20,8 @@ commands and exceptions. Change these rules in the same MR as the code that need
 - Existing violations are frozen in `.size-limits.json`. They may shrink, never grow. Touching an
   over-limit file means extracting something first, then making the change.
 - Generated and vendored code (`*.min.js`, `*.d.ts`, `vendor/`, `dist/`) is exempt.
+- Run it with Python 3.14, the CI interpreter. 3.14 also parses Python 2 style
+  `except A, B:` (PEP 758), so older interpreters measure fewer guest-side files.
 - Why: agent read tools page at about 2000 lines, and edit accuracy drops on long inputs. A file
   that fits one read is understood whole; a 6000-line file is understood in fragments.
 - Split by responsibility, not by line count. A file split into `part1.py` and `part2.py` meets the
@@ -42,8 +44,25 @@ commands and exceptions. Change these rules in the same MR as the code that need
 
 ## 3. Code style
 
-- **Python:** ruff (lint + format), line length 100, `select = E F I UP B SIM RUF TID` as the
-  common baseline. Type hints on every public function. mypy on the packages listed in CI.
+- **Python:** ruff `^0.17.6` (lint + format), line length 100. Type hints on every public
+  function. mypy on the packages listed in CI. Every repo uses the same ruff baseline:
+
+  ```toml
+  [tool.ruff.lint]
+  select = ["E", "W", "F", "I", "UP", "B", "SIM", "RUF", "TID"]
+  ignore = ["E501"]  # line length is the formatter's job
+
+  [tool.ruff.lint.per-file-ignores]
+  "tests/*" = ["B"]
+
+  [tool.ruff.format]
+  docstring-code-format = true
+  ```
+
+  Repos may add: `target-version` (their runtime), `banned-api` seams, `extend-exclude`, and
+  per-file ignores with a one-line reason (e.g. code that runs on a guest's old interpreter is
+  exempt from `UP`). They do not add or drop rule families. `N` (pep8-naming) is not in the
+  baseline: deliberate module aliases and exception names would need about 140 exemptions.
 - **TypeScript:** `strict: true`, `tsc` as the type gate, biome for lint + format where the repo
   has it configured.
 - **Explicit over dynamic.** Imports, calls and registrations must be findable with grep. No
