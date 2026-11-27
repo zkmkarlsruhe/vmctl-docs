@@ -147,3 +147,35 @@ is still scheduling tasks, and offers none of the tools above.
 All tool variants answer the same commands over the same wire, so the controller drives a 1998 machine and
 a 2023 machine through one interface. The oldest guests simply advertise a smaller set of
 capabilities — which the workbench respects rather than working around.
+
+### Accepting a golden: VA1 conformance
+
+Run the host-side conformance suite against the live agent before a golden enters the catalog.
+With `vmctl-core` installed on the host, for example:
+
+```sh
+python -m vmctl_core.agentwire.conformance 127.0.0.1:9009
+python -m vmctl_core.agentwire.conformance unix:/run/vm/lane.0 --second unix:/run/vm/lane.1
+```
+
+Replace these example endpoints with the guest's reachable TCP address or its host-side channel
+sockets. The suite uses the guest's `hello temp` directory by default; `--scratch` overrides it
+with an existing directory in the guest's native path syntax. It removes only its own files.
+It checks hello fields and charset, error codes, recovery after bad CRCs or garbage, replay across
+streams, `busy` and `ping` during a running call, all 256 byte values, high-byte filenames, files
+larger than `max_frame`, reassembled screenshot headers and every advertised tool. It prints
+**PASS / FAIL / SKIP** with totals and exits with status 1 on any failure.
+
+Run it twice: once against a read-only boot of the golden file, and once against a clone that
+rvmc created from the catalog entry. Only the clone has the production network card, MAC address
+and PCI path, so a golden can pass in its own boot and still fail in every clone. Two failures of
+this kind were found in November 2026:
+
+- A Mac OS X golden had `en0` bound to the network card of the bake run in
+  `/Library/Preferences/SystemConfiguration/NetworkInterfaces.plist`. In a clone the card became
+  `en1` without a network service, so the guest sent no packets and got no DHCP lease. Remove
+  that file from the golden after the final clean shutdown.
+- On Windows XP, vioser refused a single `WriteFile` above about 512 KiB
+  (`ERROR_NO_SYSTEM_RESOURCES`, 1450), which dropped every full-screen screenshot of a busy
+  desktop. The agent now writes in 64 KiB chunks. Test screenshots on a full, busy screen, not
+  only on an idle desktop.
