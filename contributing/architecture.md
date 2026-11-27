@@ -70,7 +70,7 @@ The workbench: clone era-correct VMs, drive the guest, capture the network, save
 - **Agent surface (MCP)** — `rvmc/mcp_tools.py`: the workbench capabilities as tools for an LLM
   agent (see [MCP tools](/contributing/mcp-tools/)), exposed via Open WebUI, scoped per project.
 
-## The pipeline: autopsy → rvmc → evmc
+## The pipeline: autopsy → rvmc → evmctl
 
 **The core idea — three stages, one artwork moving left to right.** Each stage has exactly one job;
 the boundary between them is a durable *handoff*, not a live coupling. Get the stage boundaries wrong
@@ -80,7 +80,7 @@ The whole platform is one method, first reported in the paper that grew out of t
 Filter!* exhibition [[1]](#references): **do the research for as long as it takes to get the artwork
 into the three-layer model, then bake Layer 1 into a verified snapshot and never touch it again.** The
 three stages below are just that method made operational — autopsy and rvmc *are* the "for as long as
-it takes" research; the handoff to evmc *is* the bake-and-freeze. The three-layer model is the target
+it takes" research; the handoff to evmctl *is* the bake-and-freeze. The three-layer model is the target
 the research aims at; the snapshot is what makes Layer 1 permanent.
 
 1. **autopsy — understand the artwork.** Turn the bundle into a conservation report: what it is, what
@@ -93,14 +93,14 @@ the research aims at; the snapshot is what makes Layer 1 permanent.
    it is expensive and one-time-per-artwork. rvmc does **not** bake the final image and does **not**
    stamp the exhibition snapshot.
 
-3. **handoff → evmc — bake, prove, snapshot, ship.** The handoff turns rvmc's proven project into a
+3. **handoff → evmctl — bake, prove, snapshot, ship.** The handoff turns rvmc's proven project into a
    field-ready conservation unit, strictly in this order:
    1. **bake** the image — flatten the overlay chain onto its base into one standalone disk;
    2. **boot it on/toward the dedicated machine** and let it warm up to its verified-good state;
    3. **only once it proves to run** (healthy / verified live) **stamp the `ready` snapshot** — a
       **live memory + disk** snapshot, so a revert *resumes the exact warmed state in 3–5 s with no
       boot* (the iPRES paper's guarantee);
-   4. **hand the finished unit to the dedicated exhibition machine**, where **evmc is just the
+   4. **hand the finished unit to the dedicated exhibition machine**, where **evmctl is just the
       player**: on any fault it reverts to `ready`, forever, deterministically, with no AI.
 
 ### The `ready`-snapshot timing rule — do not mess this up
@@ -112,7 +112,7 @@ running and warmed to the verified-good moment*, which is at the **handoff, afte
 it runs on the target**. Baking (`qemu-img convert`)
 flattens *disk only* and drops internal snapshots; an import-time, VM-shut-off snapshot is *disk-only*
 (a cold baseline, not the real `ready`). The live `ready` is stamped at the last point where the running
-state exists on the machine that will play it. **evmc-the-player only ever reverts to `ready`; it never
+state exists on the machine that will play it. **evmctl-the-player only ever reverts to `ready`; it never
 creates it.** The bundle carries the ready *state* (the disk) and the ready *name*; the handoff
 materialises the ready *snapshot*.
 
@@ -120,7 +120,7 @@ This maps onto the paper's three-**layer** runtime model [[1]](#references): **L
 (OS, browser, plugins, artwork), *"never modified after initial setup"* — is the **conservation
 object** rvmc authors and the handoff freezes as the snapshot; **Layer 2** — the host controller + the
 [Wayback Cache Proxy](https://github.com/zkmkarlsruhe/wayback-cache-proxy) — is the **preservation
-infrastructure** evmc plays; **Layer 3** is the **managed external dependencies**, isolated in
+infrastructure** evmctl plays; **Layer 3** is the **managed external dependencies**, isolated in
 replaceable host services so preserving a work never means freezing the live internet. The paper's
 finding is the whole reason for the stage split: *every error inside the encapsulated environment was
 recovered automatically; every failure outside it required a human* — so Layer 1 is baked and
@@ -131,10 +131,10 @@ the conservation object.
 
 rvmc dispatches an autopsy job for a project's artwork (`POST /jobs/drive`), polls status (including
 the preflight pause), and reads the deliverables off the shared drive. The report's suggested base VM
-pre-fills the golden picker. The hand-off onward to the exhibition controller (evmc) is a promotion
+pre-fills the golden picker. The hand-off onward to the exhibition controller (evmctl) is a promotion
 **bundle** — golden/baked image + boot config (snapshot name + plugins) + the conservation plugin +
 provenance, checksum-signed — which `evmctl-import` unpacks on the field host; the live `ready`
-snapshot is stamped there per the rule above, then evmc plays it.
+snapshot is stamped there per the rule above, then evmctl plays it.
 
 ## Contributor entry points
 
@@ -156,5 +156,5 @@ The pipeline and the three-layer model come directly from the *Choose Your Filte
 
 The tools this platform builds on are released under the MIT license:
 
-- *exhibition-vm-controller* (evmc's ancestor) — [github.com/zkmkarlsruhe/exhibition-vm-controller](https://github.com/zkmkarlsruhe/exhibition-vm-controller), archived at DOI [10.5281/zenodo.18652760](https://doi.org/10.5281/zenodo.18652760).
+- *exhibition-vm-controller* (evmctl's ancestor) — [github.com/zkmkarlsruhe/exhibition-vm-controller](https://github.com/zkmkarlsruhe/exhibition-vm-controller), archived at DOI [10.5281/zenodo.18652760](https://doi.org/10.5281/zenodo.18652760).
 - *wayback-cache-proxy* — [github.com/zkmkarlsruhe/wayback-cache-proxy](https://github.com/zkmkarlsruhe/wayback-cache-proxy).

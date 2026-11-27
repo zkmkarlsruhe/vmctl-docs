@@ -35,6 +35,9 @@ cd vmctl/research-vm-controller
 poetry install                      # installs vmctl-core (../vmctl-core path dep) + the controller
 ( cd web && npm ci && npm run build )   # builds the SPA into rvmc/static/ (served by the API)
 
+# the catalog: the repo ships an example, rvmc reads bases/catalog.yaml
+cp bases/catalog.example.yaml bases/catalog.yaml
+
 # run in single-user mode: every request is the local owner, no Authentik, no login
 RVMC_AUTH_MODE=local poetry run rvmc serve     # http://127.0.0.1:8000
 ```
@@ -43,13 +46,37 @@ That's the keystone that makes rvmc fork-and-run. The default mode is `forward` 
 multi-tenant behind a reverse proxy) — see [Auth modes](/operations/auth-modes/). Point it at
 your golden-image storage and your libvirt.
 
+### Environment for a first run
+
+rvmc reads `RVMC_*` variables from the environment or from a `.env` file in the directory you
+start it in. It reads no `rvmc.yaml`. For a first single-user run:
+
+| Variable | Set to | Why |
+|----------|--------|-----|
+| `RVMC_AUTH_MODE` | `local` | Required. The default `forward` answers every request without proxy headers with `401`. |
+| `RVMC_STATE_DIR` | a folder with room for overlays | Optional. Default `.rvmc` in the start directory. |
+| `RVMC_CATALOG_PATH` | your catalog | Optional. Default `bases/catalog.yaml`, the copy made above. |
+| `RVMC_LIBVIRT_URI` | your libvirt | Optional. Default `qemu:///system`. |
+
+Only needed for the optional parts:
+
+- code-server or the wayback cache in a project: Docker, `RVMC_TRAEFIK_DYNAMIC_DIR` (no default;
+  without it the project's route cannot be written) and, for the wayback cache, `RVMC_WBC_IMAGE`
+  (no default; see [Dependencies](/operations/dependencies/#wayback-cache-proxy-image)).
+- MCP endpoints: `RVMC_MCP_TOKEN` (empty = not mounted).
+- AI chat and agent: `RVMC_OWUI_URL`, `RVMC_LLM_URL`, `RVMC_AGENT_MODEL` and the code-server model
+  aliases (all empty by default). See [AI configuration](/operations/ai-configuration/).
+
+All settings: [Configuration reference](/reference/configuration/).
+
 ### A bootable golden
 
 rvmc boots only what its catalog lists:
 
 - **Catalog file.** `RVMC_CATALOG_PATH`, default `bases/catalog.yaml` relative to the directory you
-  start rvmc in. Each entry names a base `id`, its `os` label, the disk `path` and the `hw`
-  settings.
+  start rvmc in. The repository ships `bases/catalog.example.yaml` instead of a live catalog: copy
+  it to `bases/catalog.yaml` and keep only the bases you have disks for. Each entry names a base
+  `id`, its `os` label, the disk `path` and the `hw` settings.
 - **Disk paths.** A relative `path` resolves against the catalog file's folder, so the qcow2
   files can sit next to the catalog. Per-artwork bases kept outside git go into
   `RVMC_WORK_CATALOG_DIR` and need absolute paths.

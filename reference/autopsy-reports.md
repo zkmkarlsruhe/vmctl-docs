@@ -89,6 +89,26 @@ existing record whose findings did not change.
 - The command prints a JSON summary: the backup path, the host projection and verdict before and
   after, the base pick, and the files written.
 
+## Job lifecycle over HTTP
+
+The autopsy API (`src/autopsy/api/routes/`) takes a job from upload to report. Every job route
+answers `404` for an unknown job ID.
+
+| Route | Does |
+|---|---|
+| `POST /jobs` | Upload one `.zip` (multipart `file`) with optional intake fields; answers `202` with `job_id` and status `queued`. |
+| `GET /jobs/{id}` | The live view: status and the phase log while the job runs. |
+| `GET /jobs/{id}/events?after=N` | The events with an ID greater than `N` (default `0`): `id`, `ts`, `phase`, `message`, `done`, `total`. A UI polls with the last ID it saw and appends the result. |
+| `GET /jobs/{id}/preflight` | The stored preflight report of a paused or finished job, with `awaiting_confirmation`. `404` if the job never reached the preflight. |
+| `POST /jobs/{id}/confirm` | The researcher's yes at the preflight pause: the job is queued again and resumes on the already unpacked workspace. `409` if the job is not awaiting confirmation. |
+| `POST /jobs/{id}/cancel` | A queued job that no runner has claimed ends at once (`failed`, `cancelled: true`). A job awaiting confirmation ends as a declined preflight. A running job gets `cancel_requested: true`; the analyst stops and writes a partial report. |
+| `POST /enrich` | Run the enrichment over one known catalog binary and return an enrichment proposal. Form fields: `tool_id` (required), either `file` or `source_uri` (`422` without both), optional `context`, `host_os`, `runtime`, `year`. An upload over the size cap answers `413`. |
+| `GET /health` | Liveness: `{"status": "ok"}`. |
+
+Side-car URLs and loop limits are settings, not routes: see
+[Configuration](/reference/configuration/#side-car-services-autopsy_sidecars__) for `AUTOPSY_SIDECARS__*` and
+`AUTOPSY_BUDGETS__*`.
+
 ## Over HTTP
 
 A finished job's record is readable through the API without container access:

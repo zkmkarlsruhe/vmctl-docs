@@ -54,13 +54,25 @@ The proxy must therefore:
 1. remove any client-supplied `X-authentik-*` and `X-RVMC-Proxy` headers at the edge, and
 2. set `X-RVMC-Proxy: <secret>` on every request it forwards to rvmc, overwriting a client copy.
 
-With Traefik this is a `headers` middleware with `customRequestHeaders` (the ZKM deployment does
-it in its `strip-ak` middleware), placed in front of the rvmc router together with forward-auth:
+With Traefik these are two `headers` middlewares with `customRequestHeaders`, placed in front of the
+rvmc router together with forward-auth: `strip-ak` blanks the client-supplied identity headers, and
+`inject-proxy` sets the secret. Keep `inject-proxy` in its own file in the dynamic folder and never
+put a second definition (for example a template) there, because Traefik loads every file in that
+folder. See [Multi-tenant deployment](/operations/multi-tenant/) for the full chain.
 
 ```yaml
 http:
   middlewares:
     strip-ak:
+      headers:
+        customRequestHeaders:
+          X-authentik-username: ""
+          X-authentik-groups: ""
+          X-authentik-email: ""
+          X-authentik-name: ""
+          X-authentik-uid: ""
+          X-authentik-jwt: ""
+    inject-proxy:
       headers:
         customRequestHeaders:
           X-RVMC-Proxy: "<the value of RVMC_PROXY_SECRET>"

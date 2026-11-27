@@ -16,7 +16,7 @@ That's the whole floor for booting era-correct x86 machines.
 
 ## Classic-Mac goldens: extra emulators
 
-The Windows, Linux and Intel Mac OS X goldens run on the host's x86 QEMU through libvirt
+The Windows and Intel Mac OS X (10.6) goldens run on the host's x86 QEMU through libvirt
 (`RVMC_EMULATOR`, default `/usr/bin/qemu-system-x86_64`). The classic-Mac goldens need emulators
 that a distribution QEMU does not provide. Which one a golden uses is set per base in the catalog
 (`bases/catalog.yaml`, keys under `hw`):
@@ -46,6 +46,33 @@ need no Mac ROM. Without a required ROM the backend refuses to start. See
   to a guest that expects a dead server) run as containers.
 - Add Docker only if you want these.
 
+### Wayback cache proxy image
+
+rvmc starts one wayback cache proxy per project from the image in `RVMC_WBC_IMAGE`. The setting is
+empty by default; build the image yourself from
+[github.com/zkmkarlsruhe/wayback-cache-proxy](https://github.com/zkmkarlsruhe/wayback-cache-proxy)
+and push it to a registry your host can pull from:
+
+```bash
+git clone https://github.com/zkmkarlsruhe/wayback-cache-proxy
+cd wayback-cache-proxy
+docker build -t <registry>/wayback-cache-proxy:<tag> proxy/
+docker push <registry>/wayback-cache-proxy:<tag>
+```
+
+Then set `RVMC_WBC_IMAGE=<registry>/wayback-cache-proxy:<tag>` (a `@sha256:` digest pins it).
+rvmc runs this image with `python -m wayback_proxy --config /app/config.yaml`; the proxy serves
+its own landing and admin pages on `RVMC_WBC_PORT`.
+
+`admin_service/` has its own `Dockerfile` (`docker build -t <registry>/wayback-cache-admin:<tag>
+admin_service/`) for a standalone admin service. rvmc does not start it; it is only needed for the
+repository's own `docker-compose.yml` setup.
+
+The two other containers of the stack are public images and need no build:
+`RVMC_WBC_REDIS_IMAGE` (default `redis:7-alpine`, the cache backend, always started) and
+`RVMC_WBC_PYWB_IMAGE` (default `webrecorder/pywb:latest`, WARC replay, started only when the
+project archives).
+
 ## + An OpenAI-compatible endpoint — the AI
 
 - The autopsy analyst and the rvmc chat agent need an LLM. Provide **your own** OpenAI-compatible
@@ -66,6 +93,7 @@ For a shared, internet-reachable deployment (`RVMC_AUTH_MODE=forward`):
 - **Traefik** (the reverse proxy / edge) + **Authentik** (OIDC forward-auth), and Authentik's own
   **Postgres + Redis**.
 - This is the ZKM production posture; skip it entirely for solo self-hosting.
+- Setup: [Multi-tenant server](/operations/multi-tenant/).
 
 ## Summary
 

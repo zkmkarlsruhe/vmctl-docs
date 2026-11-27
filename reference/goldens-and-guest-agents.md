@@ -39,6 +39,14 @@ The catalog reaches deliberately far back, because born-digital art does. Broadl
   the Intel macOS guest boots via an OpenCore loader.
 - **68k Mac** — **System 7.5.3** on an emulated Quadra 800 (`q800`), with its own agent,
   `rvmc-agent-68k`.
+- **Intel Mac OS X 10.7 to 10.13** — build recipes in `vmctl-guest-agent/macos-intel/`: one
+  OpenCore aux disk per version (`build-opencore.py`), installer-media recipes, and an installer for
+  the Snow Leopard agent under the system's Python 2.7. Each version runs on q35 with OVMF, a Penryn
+  CPU and `isa-applesmc`. These are build preparations: the recipes are not yet verified in a guest
+  and the catalog has no entries for them.
+- **Linux** — `build-debian-base.sh` bakes the main agent, `qemu-guest-agent` and a systemd unit
+  into a Debian image. The example catalog carries no Linux golden: a Linux system can run on the
+  host directly.
 
 The Windows 7, 8.1, 10 and 11 goldens are activated with a volume licence.
 
@@ -46,6 +54,9 @@ Some of these are more finished than others, and the catalog is honest about it.
 production-solid; a few are works in progress where, for example, period networking or a fully
 working agent transport is still being finalised. Treat the catalog's own per-base notes and the
 `agent` flag as the source of truth for what a given base can actually do today.
+
+To build a golden of your own and register it in the catalog, see
+[Build a golden](/guides/build-a-golden/).
 
 ## The in-guest agent
 
@@ -94,6 +105,10 @@ The same frames run over three kinds of channel:
    or a log read.
 2. **TCP port 9009.** Every guest with a TCP stack listens on port 9009 on its network card, and the
    host connects to the guest's address. The installer opens the guest firewall for this port.
+   Mac OS 9 runs a second, independent VA1 listener on **TCP port 9611**: the recovery agent
+   (`rvmc_ctl.py`), a separate process with no dependency on the main agent. It answers `hello`
+   and `ping` and offers `restart` and `shutdown` of the guest, so a guest whose main agent hangs
+   can still be restarted. It is unauthenticated like port 9009.
 3. **Serial line.** For guests without networking — the 68k Mac uses its printer port.
 
 VA1 has **no token, no login and no encryption**: anyone who can reach the agent can use it, with
@@ -117,6 +132,9 @@ VA1 code. The variants are:
 - **Windows 98 SE** — a Python 2.5 variant, TCP only.
 - **Mac OS X 10.4 Tiger** — a Python 2.3 variant.
 - **Mac OS X 10.6 Snow Leopard** — a Python 2.6 variant.
+- **Intel Mac OS X 10.7 to 10.13** — the same Snow Leopard variant, run under the system's
+  Python 2.7 (`macos-intel/install.sh`). Its `hello` reports `1.0.0-snowleopard`; `os_version`
+  tells the releases apart.
 - **Mac OS 9** — a MacPython 2.3 variant, the *last* classic-Mac Python; that vintage forbids
   conveniences as basic as the `X if C else Y` conditional expression, so its code is written to a
   strict 2.3 dialect.

@@ -1,8 +1,8 @@
 ---
-title: "Workbench features: web store, bug reports, plugins, guest-OS modules"
+title: "Workbench features: web store, bug reports, plugins, guest-OS modules, save-points, tool CDs, pre-crawl"
 ---
 
-Four parts of the research workbench (rvmc) that have their own configuration or file format.
+Parts of the research workbench (rvmc) that have their own configuration, file format or routes.
 Settings are listed in full in the [Configuration reference](/reference/configuration/#rvmc-research-workbench).
 
 ## Guest web store
@@ -121,3 +121,55 @@ module. For a guest without an agent, the capabilities that need the agent are r
 
 `GET /api/v1/instances/{iid}/capabilities` returns the module and capability list of a running
 instance.
+
+## Save-points
+
+A save-point is one git commit of a project's workspace on its artwork drive (`rvmc/savepoints.py`).
+The git repository lives at the drive root and is created on the first save-point.
+
+- **What is versioned:** `work/plugin/`, `work/notes/`, `analysis/` and `drive.yaml`. Not versioned
+  (`.gitignore`): `artwork/`, `unpacked/`, `helpers/`, `exhibition/`, `work/uploads/`,
+  `work/datalink/`, `work/captures/` and `work/archive/`.
+- **VM state:** each save-point writes the current VM snapshot IDs of the project's instances into
+  `.savepoint.json`. Restoring a save-point does not revert a VM; revert the snapshot separately if
+  needed.
+- **Create:** `POST /api/v1/projects/{pid}/savepoints` with an optional `label`. When nothing
+  changed since the last save-point, no new commit is made (`clean: true`).
+- **List:** `GET /api/v1/projects/{pid}/savepoints` returns `commit`, `at` and `label` per save-point.
+- **Restore:** `POST /api/v1/projects/{pid}/savepoints/{commit}/restore`. The current state is
+  committed first as a safety net (`pre-restore of …`); then the workspace is set to the save-point's
+  files exactly, and versioned files added after it are removed. The reply names `restored`,
+  `safety_net` and `head`.
+- **Promotion:** every promotion creates a save-point and records its commit in the bundle's
+  provenance.
+
+## Tool CDs (fakeCD)
+
+A fakeCD is an ISO packed from selected files of the tools library, for guests that get software
+from a CD (`rvmc/controller.py`).
+
+- **Build:** `POST /api/v1/tools/fakecd` with `name` and `tool_ids` (global admin). Every tool must
+  have its file on disk. The ISO is written to the ISO directory as `<name>.iso`; a sidecar
+  `fakecds.json` records the contents, source tool IDs, build time and builder.
+- **List and inspect:** `GET /api/v1/tools/fakecd` and `GET /api/v1/tools/fakecd/{name}`. The ISO
+  files present are the source of truth; a sidecar entry without its ISO is hidden.
+- **Use:** built fakeCDs appear in `GET /api/v1/isos`; insert one with
+  `POST /api/v1/instances/{iid}/cdrom/insert`.
+- **Delete:** `DELETE /api/v1/tools/fakecd/{name}` (global admin) removes the ISO and its sidecar
+  entry.
+
+## Wayback cache pre-crawl (wbc spider)
+
+The pre-crawl fills a project's curated cache in the wayback-cache-proxy (wbc) before the work runs,
+so its web dependencies are captured ahead of time (`rvmc/wbc.py`). The crawl fetches from the live
+Wayback backend into the curated tier; the result can be exported to a `.warc.gz`. See
+[Network & egress](/guides/network-and-egress/) for the proxy itself.
+
+- **Start:** `POST /api/v1/projects/{pid}/wbc/spider` with `url` (must start with `http://` or
+  `https://`), `depth` (link depth from the seed, default `1`) and `recrawl` (default `false`;
+  `true` clears the hot tier and fetches again). The project's wbc must be enabled first.
+- **Seed check:** a seed that resolves to a loopback, private, link-local, reserved, multicast or unspecified address, or a
+  host ending in `.localhost`, `.local`, `.internal`, `.lan` or `.docker`, is refused with `400`.
+- **Progress:** `GET /api/v1/projects/{pid}/wbc/spider/status` returns `state`, `progress`, the
+  seeds with their depth and the last 50 log lines. If the proxy's store is unreachable, `state` is
+  `unknown` with a `detail`.

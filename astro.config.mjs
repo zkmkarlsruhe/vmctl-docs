@@ -54,12 +54,14 @@ export default defineConfig({
             { label: 'The exhibition', slug: 'guides/the-exhibition' },
             { label: 'Bring your own AI', slug: 'guides/bring-your-own-ai' },
             { label: 'Working in the VM', slug: 'guides/working-in-the-vm' },
+            { label: 'Build a golden', slug: 'guides/build-a-golden' },
           ],
         },
         {
           label: 'Operations',
           items: [
             { label: 'Install & deploy', slug: 'operations/install-and-deploy' },
+            { label: 'Multi-tenant server', slug: 'operations/multi-tenant' },
             { label: 'Auth modes', slug: 'operations/auth-modes' },
             { label: 'AI configuration', slug: 'operations/ai-configuration' },
             { label: 'Group AI-key runbook', slug: 'operations/setup-group-ai-keys' },
@@ -69,6 +71,7 @@ export default defineConfig({
         {
           label: 'Contributing',
           items: [
+            { label: 'Engineering rules', slug: 'contributing/engineering' },
             { label: 'Architecture', slug: 'contributing/architecture' },
             { label: 'Runtime modules', slug: 'contributing/runtime-modules' },
             { label: 'MCP tools', slug: 'contributing/mcp-tools' },
@@ -85,6 +88,7 @@ export default defineConfig({
             { label: 'Autopsy model tiers', slug: 'reference/autopsy-models' },
             { label: 'Autopsy reports & export', slug: 'reference/autopsy-reports' },
             { label: 'Goldens & guest agents', slug: 'reference/goldens-and-guest-agents' },
+            { label: 'evmctl (exhibition controller)', slug: 'reference/evmctl' },
             { label: 'Glossary', slug: 'reference/glossary' },
             { label: 'Longevity & exit', slug: 'reference/longevity-and-exit' },
             { label: 'Licensing & sharing', slug: 'reference/licensing' },

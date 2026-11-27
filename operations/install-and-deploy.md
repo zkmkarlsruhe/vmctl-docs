@@ -29,15 +29,20 @@ See the [self-host quickstart](/getting-started/quickstart-self-host/).
 ## Server (multi-tenant)
 
 - `RVMC_AUTH_MODE=forward` behind a reverse proxy (e.g. **Traefik**) + **Authentik** forward-auth.
-- Control-plane stacks are best deployed via **GitOps**: keep the app source in one repo and the
-  compose/deployment in a separate gitops repo, deploy tag-pinned images from your container
-  registry with git-poll or webhook redeploys.
-- The SPA build (`web/`) is produced by CI or at deploy time; the workbench serves the built assets.
+  The full setup (Traefik dynamic config, Authentik, the rvmc systemd unit and its environment) is
+  in [Multi-tenant server](/operations/multi-tenant/).
+- rvmc runs on the host as a systemd user unit, not in a container: it drives libvirt/KVM
+  directly. The services around it (Traefik, Authentik, the optional chat service) are best
+  deployed via **GitOps**: keep their compose definitions in a separate gitops repo and deploy
+  tag-pinned images from your container registry with git-poll or webhook redeploys.
+- The SPA build (`web/`) is produced at deploy time; the workbench serves the built assets.
 
 ## CI / build
 
-The repositories carry a container build in CI that produces the workbench image; the SPA is built
-with Vite (see below). Point it at whatever registry and dependency-update tooling you use.
+CI runs the tests and the web checks below. There is no container image of the workbench: rvmc is
+installed from its checkout (`poetry install`, SPA built with Vite). The one image a deployment
+builds for rvmc is the wayback cache proxy, see
+[Dependencies](/operations/dependencies/#wayback-cache-proxy-image).
 
 ### Web lint/format uses Biome
 

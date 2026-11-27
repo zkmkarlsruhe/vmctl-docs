@@ -15,12 +15,25 @@ given as a JSON array, for example `RVMC_ADMIN_GROUPS='["rvmc-admin","staff"]'`.
 resolve against the directory `rvmc serve` is started in, except `RVMC_PLUGINS_DIR`, which is made
 absolute at start.
 
+### Configuration file (`rvmc.yaml`)
+
+`rvmc serve` and the `rvmc` command line do **not** read a configuration file. Both build their
+settings with `RvmcConfig()` (`rvmc/api.py`, `rvmc/cli.py`), so only environment variables, the
+`.env` file in the working directory and the defaults below apply. Use a systemd drop-in or `.env`
+for deployment settings.
+
+`rvmc/config.py` contains a loader, `load_config()`, that would read a YAML file from the first
+existing path of `$RVMC_CONFIG`, `./rvmc.yaml` and `~/vmctl/rvmc.yaml`, with its keys (the
+lower-case setting names, e.g. `mcp_token:`) taking precedence over environment variables. Nothing
+in rvmc calls it; an `rvmc.yaml` has no effect on the running app. Messages that mention
+`rvmc.yaml` (for example the MCP token check) refer to this unused loader.
+
 ### Storage and catalog
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
 | `RVMC_STATE_DIR` | `.rvmc` | Where the registry, instance overlays, rendered domain XML, bug reports and other runtime state live. |
-| `RVMC_CATALOG_PATH` | `bases/catalog.yaml` | The base-image catalog. Relative disk paths inside it (`path`, `hw.nvram`) resolve against this file's folder. |
+| `RVMC_CATALOG_PATH` | `bases/catalog.yaml` | The base-image catalog. The repository ships `bases/catalog.example.yaml`; copy it to `bases/catalog.yaml` and edit the copy. Relative disk paths inside it (`path`, `hw.nvram`) resolve against this file's folder. |
 | `RVMC_WORK_CATALOG_DIR` | empty (none) | Extra catalogs for per-artwork work bases, kept outside git. Every `*.yaml` in this folder is loaded after the main catalog, in name order. Each base's `path` must be absolute (a relative one fails the load); any other relative path would resolve against the main catalog's folder, so use absolute paths throughout. A base `id` that already exists in an earlier catalog fails the load with an error. Changes are picked up without a restart. |
 | `RVMC_PLUGINS_DIR` | `rvmc-plugins/` next to the rvmc checkout | The global plugin folder: one subfolder per plugin, each with a `manifest.yaml`. `rvmc plugin new` scaffolds here. |
 | `RVMC_DRIVES_ROOT` | empty (`<state_dir>/drives`) | Root of the per-artwork drives: one folder per project with the original files, helpers and every stage's output. |
@@ -45,9 +58,9 @@ absolute at start.
 | `RVMC_ADMIN_GROUPS` | `["rvmc-admin"]` | Groups that make a user a global admin. |
 | `RVMC_OWNER_GROUPS` | `["rvmc-owner"]` | Groups that make a user the owner (all projects, all operations). |
 | `RVMC_GUEST_NETWORK_CIDRS` | `["192.168.122.0/24"]` | Guest networks whose requests may reach a plugin's backend request handler under `/plugins/…` without authentication. Takes a JSON array or a comma-separated list, e.g. `10.0.0.0/8,192.168.122.0/24`. |
-| `RVMC_MCP_TOKEN` | `changeme-mcp-token` | Shared token for the MCP endpoints (`X-RVMC-MCP-Token`). While it has the default value, no MCP endpoint is mounted. |
+| `RVMC_MCP_TOKEN` | empty | Shared token for the MCP endpoints (`X-RVMC-MCP-Token`). While it is empty, no MCP endpoint is mounted; the REST API keeps working. Generate one with `openssl rand -hex 32`. |
 | `RVMC_AUTHENTIK_URL` | empty | Base URL of the Authentik admin API (project provisioning, group lookups). |
-| `RVMC_AUTHENTIK_HOST` | empty | `Host:` header for that API. |
+| `RVMC_AUTHENTIK_HOST` | empty | `Host:` header for that API. Also the Authentik host of the forward-auth file (`authentik-fa.yml`) rvmc writes when the file is missing. See [Multi-tenant server](/operations/multi-tenant/#authentik-fayml--forward-auth-middleware-and-outpost-route). |
 | `RVMC_AUTHENTIK_TOKEN` | empty | Authentik admin API token. |
 | `RVMC_AUTHENTIK_EXTERNAL_HOST` | empty (`https://app.<stack_domain>`) | Public origin the project routes live under. |
 | `RVMC_STACK_DOMAIN` | `vmctl.local` | Domain the stack routes on (`auth.`, `chat.`, `llm.`, `app.<domain>`); used by the `/etc/hosts` helper. |
@@ -79,7 +92,7 @@ absolute at start.
 | `RVMC_CODE_SERVER_IMAGE` | `codercom/code-server:latest` | Image of the per-project code-server. |
 | `RVMC_STACK_NETWORK` | `vmctl_default` | Docker network the reverse proxy is on. |
 | `RVMC_TRAEFIK_CONTAINER` | `vmctl-traefik-1` | Reverse-proxy container that is connected to each project network. |
-| `RVMC_TRAEFIK_DYNAMIC_DIR` | `deploy/traefik/dynamic` | Where the spawner writes per-project routes. |
+| `RVMC_TRAEFIK_DYNAMIC_DIR` | empty (no default) | Traefik file-provider folder where rvmc writes the per-project routes (`project_<pid>.yml`, `project_<pid>_wbc.yml`). While it is unset, writing a route fails with an error and the project's code-server or wayback cache gets no route. |
 | `RVMC_JANITOR_MIN_AGE_MIN` | `30` | `docker-cleanup` skips per-project containers younger than this (minutes). |
 
 ### Connected services and AI
@@ -93,21 +106,21 @@ absolute at start.
 | `RVMC_OWUI_ROLE_SYNC_INTERVAL` | `120` | Seconds between chat-role syncs from Authentik groups; `0` is off. |
 | `RVMC_LLM_URL` | empty (`https://llm.<domain>/v1`) | OpenAI-compatible endpoint for the rvmc agent and code autocomplete. |
 | `RVMC_LLM_KEY` | empty | Fallback key for that endpoint (the project's group key is used first). |
-| `RVMC_AGENT_MODEL` | site model alias | Model alias the rvmc agent drives. |
+| `RVMC_AGENT_MODEL` | empty (agent off) | Model alias the rvmc agent drives. While it is empty, the agent reports "not configured". |
 | `RVMC_CODE_AI_ENABLE` | `true` | Pre-configure a coding assistant in each project's code-server. |
 | `RVMC_CODE_AI_EXTENSION` | `Continue.continue` | Open VSX id of that extension. |
-| `RVMC_CODE_AI_CHAT_MODEL` | site model alias | Model alias for chat/edit in code-server. |
-| `RVMC_CODE_AI_AUTOCOMPLETE_MODEL` | site model alias | Model alias for autocomplete. |
+| `RVMC_CODE_AI_CHAT_MODEL` | empty (role off) | Model alias for chat/edit in code-server. While it is empty, the assistant has no chat model. |
+| `RVMC_CODE_AI_AUTOCOMPLETE_MODEL` | empty (role off) | Model alias for autocomplete. While it is empty, the assistant has no autocomplete model. |
 | `RVMC_CODE_AI_OWUI_PANEL` | `true` | Add a chat panel to code-server. |
 
-The model defaults are aliases of the ZKM gateway; set your own. See
+rvmc ships no model names: set the aliases your own OpenAI-compatible gateway offers. See
 [AI configuration](/operations/ai-configuration/).
 
 ### Wayback cache and guest web access
 
 | Variable | Default | Meaning |
 |----------|---------|---------|
-| `RVMC_WBC_IMAGE` | pinned `harbor.zkm.de/mutech/wayback-cache-proxy` image (version and digest) | Image of the per-project wayback-cache proxy. |
+| `RVMC_WBC_IMAGE` | empty (wayback cache off) | Image of the per-project wayback-cache proxy. While it is empty, no project can start one. Build it from the wayback-cache-proxy repository, see [Dependencies](/operations/dependencies/#wayback-cache-proxy-image). |
 | `RVMC_WBC_REDIS_IMAGE` | `redis:7-alpine` | Cache backend image. |
 | `RVMC_WBC_PYWB_IMAGE` | `webrecorder/pywb:latest` | Image that replays the project's WARC files. |
 | `RVMC_WBC_PORT` | `8888` | Proxy and admin UI port inside the stack. |
@@ -155,6 +168,12 @@ The classic-Mac backends read their host prerequisites from `VMCTL_`-prefixed va
 | `VMCTL_QEMU_IMG_BIN` | `qemu-img` | `qemu-img` for the `q800` backend. |
 | `VMCTL_DOCKER_BIN` | `docker` (rvmc: `RVMC_DOCKER_CMD`) | Docker command for emulator containers. |
 | `VMCTL_Q800_DOCKER_USER` | empty (the rvmc process's uid:gid) | `--user` of the emulator containers. |
+| `VMCTL_SHEEPSHAVER_BIN` | `SheepShaver` | SheepShaver binary for the PowerPC backend. |
+| `VMCTL_BASILISK_BIN` | `BasiliskII` | Basilisk II binary for the 68k backend. |
+| `VMCTL_SHEEPSHAVER_RAWIO` | `false` | SheepShaver maps the Mac low-memory globals at address 0. It needs `vm.mmap_min_addr=0` or `CAP_SYS_RAWIO`. Set `true` once the host grants the capability to the binary; otherwise the preflight checks the sysctl. |
+| `VMCTL_Q800_LAUNCH_PREFIX` | empty | Command prefix for the `q800` QEMU process, e.g. `systemd-run --user --scope --quiet --`, so a restart of a systemd user unit running the controller does not kill the guests. |
+| `VMCTL_Q800_DECLROM` | empty | classicvirtio declaration ROM for the `q800` tablet when QEMU runs without an emulator image (the images carry their own copy). |
+| `RVMC_QEMU_USER` | the user running the controller | Read by vmctl-core (`clone.py`), not `VMCTL_`-prefixed: the user that must own the tap device of a PowerPC guest (the `user` in `qemu.conf`). |
 
 Without a ROM, a backend that needs one refuses to start with an error. See
 [Dependencies](/operations/dependencies/#classic-mac-goldens-extra-emulators).
@@ -194,6 +213,42 @@ The analyst runs with **no token/step caps** — your provider's budget is the l
 | `AUTOPSY_INVESTIGATE__PROMPT` | Which analyst prompt to use. |
 | `AUTOPSY_IDENTITY_RESEARCH__ENABLED` | Default `true`: the analyst may look up identity clues (names, titles, an ISBN, a domain) in the Internet Archive, Wikidata and Open Library. `false` turns this off for every job. A single job can opt out with `autopsy analyze --offline-identity` or the `offline_identity` field of `POST /jobs`. |
 | `AUTOPSY_LOG_LEVEL` / `--log-level` | `error`/`warning`/`info`/`debug`. At `debug` the analyst emits its full tool transcript (every read-slice/grep/deep-read) — useful for dev. |
+
+### Side-car services (`AUTOPSY_SIDECARS__*`)
+
+URLs of the side-car services; they are not part of the worker image. When a URL is unset, the
+reader that needs it still emits its pure-Python facts and records the missing half as a flagged note.
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `AUTOPSY_SIDECARS__JHOVE_URL` | unset | JHOVE service. |
+| `AUTOPSY_SIDECARS__TIKA_URL` | `http://localhost:9998` | Apache Tika (`/rmeta`). |
+| `AUTOPSY_SIDECARS__PYGHIDRA_MCP_URL` | unset | pyghidra-mcp (Ghidra). |
+| `AUTOPSY_SIDECARS__RADARE2_MCP_URL` | unset | radare2 MCP server. |
+| `AUTOPSY_SIDECARS__WAYBACK_MCP_URL` | unset | wayback-mcp, the Internet Archive side-car. Unset: the wayback specialist reports "no archive backend" and the analyst falls back to inference. |
+| `AUTOPSY_SIDECARS__JAVA_DEEP_READ_URL` | unset | Java deep-read (jdeps and decompilers). |
+| `AUTOPSY_SIDECARS__DIRECTOR_DEEP_READ_URL` | unset | Director deep-read (ProjectorRays, Lingo decompile). |
+| `AUTOPSY_SIDECARS__FLASH_DEEP_READ_URL` | unset | Flash deep-read (JPEXS FFDec, ActionScript decompile). |
+| `AUTOPSY_SIDECARS__DOTNET_DEEP_READ_URL` | unset | .NET deep-read (ilspycmd). |
+| `AUTOPSY_SIDECARS__UNITY_DEEP_READ_URL` | unset | Unity deep-read (AssetRipper, il2cpp dumper). |
+
+### Budgets (`AUTOPSY_BUDGETS__*`)
+
+Loop guardrails and size backstops. There is no token or cost budget.
+
+| Variable | Default | Meaning |
+|----------|---------|---------|
+| `AUTOPSY_BUDGETS__MAX_ROUNDS` | `3` | Loop round limit. |
+| `AUTOPSY_BUDGETS__ASK_INTERVAL_S` | `1200` | Every this many seconds of runtime the researcher is asked whether to continue. `0` never asks; headless runs never ask. |
+| `AUTOPSY_BUDGETS__MAX_JOB_RUNTIME_S` | `0` | Hard-kill ceiling for the runner. `0` never kills. |
+| `AUTOPSY_BUDGETS__MAX_STATIC_WORKERS` | `0` | Threads for the static member scan. `0` = `min(32, cpu*2)`. |
+| `AUTOPSY_BUDGETS__MAX_STATIC1_MEMBERS` | `2000` | Members the static all-files pass covers; a larger tree is sampled and the skip is logged. `0` or negative: no cap. |
+| `AUTOPSY_BUDGETS__MAX_GRAPH_NODES` | `4000` | Member nodes in the run graph, counted after AppleDouble files fold into their data fork. `0` or negative: no cap. |
+| `AUTOPSY_BUDGETS__MAX_NETWORK_NODES` | `15` | Network endpoint nodes in the run graph; the network layer and findings keep every endpoint. `0` or negative: no cap. |
+| `AUTOPSY_BUDGETS__MAX_AUTO_NETWORK_ENDPOINTS` | `10` | Above this many distinct endpoints the run asks the researcher for scoping instead of evaluating them; headless, it records them and flags "researcher scoping required". |
+| `AUTOPSY_BUDGETS__MAX_UNPACK_BYTES` | `34359738368` (32 GiB) | Uncompressed bytes across all extractions of one job. When used up, recursion stops with a flagged note. |
+| `AUTOPSY_BUDGETS__MAX_UNPACK_ENTRIES` | `500000` | Extracted entries across all extractions of one job. |
+| `AUTOPSY_BUDGETS__MAX_FINDINGS` | `8000` | Findings folded into one KB; beyond it new findings are dropped and the count is logged. `0` or negative: no cap. |
 
 ## CLI vs. service
 
