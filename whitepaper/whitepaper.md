@@ -11,17 +11,20 @@ date: "July 2026"
 > honest account of what is built and what is not. I share it early to invite collaboration, not as
 > a finished product.
 
-> **On how this software was made.** The system described here — rvmc, and the analysis service
-> around it — is *AI vibe-coded*: I direct AI agents, and they write the code, the tests and most of
-> the documentation. I state this plainly because it bears on how you should read the results. I am
+> **Made with and by AI.** The system described here — rvmc, and the analysis service around
+> it — is made with and by AI: I direct AI agents, and they write the code, the tests and the
+> documentation. I state this plainly because it bears on how you should read the results. I am
 > one conservator facing a field where every artwork is a different decade, a different runtime and
 > a different undocumented format; covering that surface by hand, at the speed the disks are
-> failing, is not something I can do. The honest comparison is not an AI-written tool against a
-> hand-written one, it is this tool against no tool. What I do about the obvious risk is
-> architectural: facts are extracted deterministically and carry their evidence, coverage is
-> reported honestly including where an analysis only got halfway, and every claim a report makes
-> can be checked back against the artwork. Generated code still carries generated blind spots, so
-> nothing the system asserts is a verdict — it is where a conservator starts.
+> failing, is not something I can do. The comparison is not an AI-written tool against a
+> hand-written one, it is this tool against no tool. How it is verified: every change runs the
+> automated tests in CI, a change reaches `main` only when its full pipeline is green, and I set
+> every task, check the results against real artworks and decide what ships. Facts are extracted
+> deterministically and carry their evidence, coverage is reported honestly including where an
+> analysis only got halfway, and every claim a report makes can be checked back against the
+> artwork. Generated code still carries generated blind spots, so nothing the system asserts is a
+> verdict — it is where a conservator starts. The full statement is at
+> [vmctl.org/how-this-was-made](https://vmctl.org/how-this-was-made/).
 
 ## Abstract
 

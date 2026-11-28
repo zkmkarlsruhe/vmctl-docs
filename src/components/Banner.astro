@@ -1,0 +1,28 @@
+---
+// Site-wide AI-authorship notice above every page, then Starlight's own per-page banner.
+import Default from '@astrojs/starlight/components/Banner.astro';
+---
+
+<div class="ai-notice" data-pagefind-ignore>
+  <strong>Made with and by AI.</strong> The code, tests and documentation were written by AI
+  agents. Verified by automated tests, a CI merge gate and a conservator in the loop.
+  <a href="https://vmctl.org/how-this-was-made/">How this was made</a>
+</div>
+<Default />
+
+<style>
+  .ai-notice {
+    padding: 0.5rem var(--sl-nav-pad-x);
+    background-color: var(--sl-color-bg-accent);
+    color: var(--sl-color-text-invert);
+    font-size: var(--sl-text-sm);
+    line-height: var(--sl-line-height-headings);
+    text-align: center;
+    text-wrap: balance;
+  }
+  .ai-notice a {
+    color: var(--sl-color-text-invert);
+    text-decoration: underline;
+    margin-left: 0.25rem;
+  }
+</style>

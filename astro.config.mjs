@@ -27,6 +27,7 @@ export default defineConfig({
           href: 'https://github.com/zkmkarlsruhe',
         },
       ],
+      components: { Banner: './src/components/Banner.astro' },
       customCss: [...(houseFont ? ['./src/styles/fonts.css'] : []), './src/styles/theme.css'],
       sidebar: [
         {
